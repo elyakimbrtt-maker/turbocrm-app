@@ -51,6 +51,7 @@ import { type NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { anexarDadosDoContato, type LinhaDoContatoNoQuadro } from "@/lib/kanban/dados-do-contato";
 import { donoDoFiltro, lerFiltrosDaLista } from "@/lib/kanban/filtros-da-lista";
 import { createClient } from "@/lib/supabase/server";
 import type { Lead } from "@/lib/types/leads";
@@ -178,8 +179,24 @@ export async function GET(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   const linhas = (data ?? []) as Lead[];
   // A linha extra não vai para a tela: ela existe só para dizer se há próxima.
   const hasMore = linhas.length > porPagina;
+  const daPagina = hasMore ? linhas.slice(0, porPagina) : linhas;
 
-  return ok(hasMore ? linhas.slice(0, porPagina) : linhas, {
+  // TurboCRM: o telefone do contato, para a Lista ter o botão do WhatsApp. Uma
+  // leitura só dos contatos DESTA página; se ela falhar, a lista sai sem telefone.
+  const idsDosContatos = [
+    ...new Set(daPagina.map((l) => l.contact_id).filter((id): id is string => !!id)),
+  ];
+  let comContato = daPagina;
+  if (idsDosContatos.length > 0) {
+    const { data: contatos } = await supabase
+      .from("contacts")
+      .select("id, phone_number, email, custom_fields, is_anonymized")
+      .eq("organization_id", orgId)
+      .in("id", idsDosContatos);
+    comContato = anexarDadosDoContato(daPagina, (contatos ?? []) as LinhaDoContatoNoQuadro[]);
+  }
+
+  return ok(comContato, {
     requestId,
     meta: {
       page: pagina,

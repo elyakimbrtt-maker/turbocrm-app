@@ -20,6 +20,7 @@ import { rotuloDaRecorrencia } from "@/lib/leads/valor-recorrente";
 import type { Lead } from "@/lib/types/leads";
 import type { Pipeline, Stage } from "@/lib/kanban/types";
 
+import { AbrirConversaDoLead, temAlvoParaAbrir } from "./AbrirConversaDoLead";
 import { LeadDossier } from "./LeadDossier";
 
 interface Props {
@@ -199,6 +200,15 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
                 <th scope="col" className="p-3 font-medium">
                   {t("Última atividade")}
                 </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t("Responsável")}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {t("Telefone")}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  <span className="sr-only">{t("Conversa")}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -234,6 +244,19 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
                     {l.last_activity_at
                       ? diaCurto.format(new Date(l.last_activity_at))
                       : t("Sem atividade")}
+                  </td>
+                  <td className="p-3 text-muted-foreground">
+                    {l.owner_user_id
+                      ? (ownerNames.get(l.owner_user_id) ?? "—")
+                      : t("Sem responsável")}
+                  </td>
+                  <td className="whitespace-nowrap p-3 tabular-nums text-muted-foreground">
+                    {l.contact_phone ?? "—"}
+                  </td>
+                  <td className="w-48 p-3 [&>button]:mt-0">
+                    {temAlvoParaAbrir(l.contact_id, l.contact_phone) && (
+                      <AbrirConversaDoLead contactId={l.contact_id} phone={l.contact_phone} />
+                    )}
                   </td>
                 </tr>
               ))}
