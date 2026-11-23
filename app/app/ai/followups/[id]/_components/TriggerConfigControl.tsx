@@ -84,6 +84,8 @@ interface TriggerFormState {
   reentryPauseHours: number;
   /** Quantas vezes o fluxo pode recomeçar para o mesmo contato; 0 = sem teto. */
   maxEnrollments: number;
+  /** Contatos novos por responsável a cada 24 h; 0 = sem teto. */
+  tetoDiario: number;
   /** Exige que a equipe tenha respondido a última mensagem do cliente. */
   exigeResposta: boolean;
   /** Teto do silêncio, em minutos; 0 = sem teto. */
@@ -151,6 +153,7 @@ function parseTriggerConfig(raw: Record<string, unknown>): TriggerFormState {
       max_silence_minutes?: number;
       reentry_pause_basis?: string;
       max_enrollments_por_contato?: number;
+      teto_diario_por_responsavel?: number;
       exige_resposta_da_equipe?: boolean;
     } | undefined) ?? {};
   const minutosRetorno =
@@ -179,6 +182,10 @@ function parseTriggerConfig(raw: Record<string, unknown>): TriggerFormState {
     maxEnrollments:
       kind === "silence" && typeof params.max_enrollments_por_contato === "number"
         ? params.max_enrollments_por_contato
+        : 0,
+    tetoDiario:
+      kind === "silence" && typeof params.teto_diario_por_responsavel === "number"
+        ? params.teto_diario_por_responsavel
         : 0,
     exigeResposta: kind === "silence" && params.exige_resposta_da_equipe === true,
     stageId: kind === "stage_change" && typeof params.stage_id === "string" ? params.stage_id : "",
@@ -239,6 +246,7 @@ function toTriggerConfig(form: TriggerFormState): Record<string, unknown> {
       ...(form.maxEnrollments > 0
         ? { max_enrollments_por_contato: Math.round(form.maxEnrollments) }
         : {}),
+      ...(form.tetoDiario > 0 ? { teto_diario_por_responsavel: Math.round(form.tetoDiario) } : {}),
       ...(form.exigeResposta ? { exige_resposta_da_equipe: true } : {}),
     },
     ...cancelOnReply,
@@ -362,6 +370,7 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
         form.reentryPauseHours !== saved.reentryPauseHours ||
         form.maxSilenceMinutes !== saved.maxSilenceMinutes ||
         form.maxEnrollments !== saved.maxEnrollments ||
+        form.tetoDiario !== saved.tetoDiario ||
         form.exigeResposta !== saved.exigeResposta ||
         form.pauseFromLastSend !== saved.pauseFromLastSend)) ||
     (form.kind === "inbound_after_silence" &&
@@ -667,6 +676,25 @@ export function TriggerConfigControl({ flowId, triggerConfig }: Props) {
                 <p className="text-xs text-muted-foreground">
                   {t(
                     "A pausa acima só espaça os reinícios: quem nunca responde volta a receber o fluxo a cada pausa, para sempre. Com um limite, o fluxo para de recomeçar depois deste número de vezes. 0 = sem limite.",
+                  )}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="trigger-teto-diario">
+                  {t("Contatos novos por responsável a cada 24 h (opcional)")}
+                </Label>
+                <Input
+                  id="trigger-teto-diario"
+                  type="number"
+                  min={0}
+                  max={200}
+                  value={form.tetoDiario}
+                  onChange={(e) => setForm((f) => ({ ...f, tetoDiario: Number(e.target.value) }))}
+                  data-testid="trigger-teto-diario"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t(
+                    "Protege o número: cada vendedor recebe no máximo esta quantidade de clientes novos no fluxo por dia, e as primeiras mensagens saem espaçadas, uma a cada 3 minutos. Os demais esperam o dia seguinte. 0 = sem limite.",
                   )}
                 </p>
               </div>

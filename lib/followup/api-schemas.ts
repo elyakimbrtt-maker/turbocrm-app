@@ -77,6 +77,13 @@ export const triggerConfigSchema = z.discriminatedUnion("kind", [
        * indefinidamente.
        */
       max_enrollments_por_contato: z.number().int().min(1).max(50).optional(),
+      /**
+       * TurboCRM: quantos contatos NOVOS o fluxo pode começar por responsável
+       * (dono do negócio ou da conversa) a cada 24 h, com os primeiros envios
+       * espaçados. Ausente = sem teto (o comportamento de sempre). Existe para o
+       * número por QR não disparar dezenas de mensagens de uma vez.
+       */
+      teto_diario_por_responsavel: z.number().int().min(1).max(200).optional(),
     }),
     ...CANCEL_ON_REPLY,
   }),

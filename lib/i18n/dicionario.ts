@@ -3284,6 +3284,13 @@ export const DICIONARIO: Traducoes = {
   "Quantas vezes no máximo, por contato (opcional)": {
     es: "Cuántas veces como máximo, por contacto (opcional)",
   },
+  "Contatos novos por responsável a cada 24 h (opcional)": {
+    es: "Contactos nuevos por responsable cada 24 h (opcional)",
+  },
+  "Protege o número: cada vendedor recebe no máximo esta quantidade de clientes novos no fluxo por dia, e as primeiras mensagens saem espaçadas, uma a cada 3 minutos. Os demais esperam o dia seguinte. 0 = sem limite.":
+    {
+      es: "Protege el número: cada vendedor recibe como máximo esta cantidad de clientes nuevos en el flujo por día, y los primeros mensajes salen espaciados, uno cada 3 minutos. Los demás esperan al día siguiente. 0 = sin límite.",
+    },
   "A pausa acima só espaça os reinícios: quem nunca responde volta a receber o fluxo a cada pausa, para sempre. Com um limite, o fluxo para de recomeçar depois deste número de vezes. 0 = sem limite.":
     {
       es: "La pausa de arriba solo espacia los reinicios: quien nunca responde vuelve a recibir el flujo en cada pausa, para siempre. Con un límite, el flujo deja de reiniciarse después de esta cantidad de veces. 0 = sin límite.",

@@ -177,6 +177,8 @@ export interface SilencePointer {
   exige_resposta_da_equipe?: boolean;
   /** Quantas vezes no total o fluxo pode recomeçar para o mesmo contato; ausente = sem teto. */
   max_enrollments_por_contato?: number;
+  /** TurboCRM: contatos novos por responsável a cada 24 h; ausente = sem teto. */
+  teto_diario_por_responsavel?: number;
   /** `followup_flow_pointers.handoff_policy`; ausente = `pause` (o default da coluna). */
   handoff_policy?: "pause" | "cancel" | "allow";
 }
@@ -243,6 +245,16 @@ export interface SilenceSweepDb {
    * que o adaptador não sabe contar não pode ser lido como "pode mandar".
    */
   loadContagemDeInscricoes?(orgId: string, pointerId: string, contactIds: string[]): Promise<Map<string, number>>;
+  /**
+   * TurboCRM (teto diário por responsável): os contatos que ESTE fluxo começou
+   * desde `desdeIso`. Opcional; ausente com teto configurado falha FECHADA.
+   */
+  loadContatosInscritosDesde?(orgId: string, pointerId: string, desdeIso: string): Promise<string[]>;
+  /**
+   * TurboCRM: o responsável de cada contato — dono do negócio aberto mais
+   * recente, senão quem está com a conversa. Contato sem nenhum fica fora do mapa.
+   */
+  loadResponsaveisDosContatos?(orgId: string, contactIds: string[]): Promise<Map<string, string>>;
   /** Nó `trigger` do grafo pinado + se o fluxo pede agente; `null` se version/nó não existir. */
   loadTriggerNode(orgId: string, versionId: string): Promise<NoDeGatilho | null>;
   /**
@@ -305,6 +317,8 @@ export interface SilenceSweepSummary {
   skipped_resposta_a_automacao: number;
   /** Silenciosos que já bateram o teto de repetições deste fluxo. */
   skipped_teto_de_repeticoes: number;
+  /** TurboCRM: o responsável já recebeu a cota de 24 h deste fluxo. */
+  skipped_teto_diario: number;
   /**
    * Pointers que FALHARAM nesta varredura (logados e pulados). Um pointer ruim
    * — de uma empresa só — não pode calar a varredura de todas as outras: antes,
@@ -333,6 +347,7 @@ export async function runSilenceSweep(deps: SilenceSweepDeps): Promise<SilenceSw
     skipped_sem_resposta_da_equipe: 0,
     skipped_resposta_a_automacao: 0,
     skipped_teto_de_repeticoes: 0,
+    skipped_teto_diario: 0,
     pointers_failed: 0,
   };
 
@@ -424,6 +439,28 @@ export async function runSilenceSweep(deps: SilenceSweepDeps): Promise<SilenceSw
           : new Map<string, number>();
       const comInscricaoViva = await db.loadContatosComInscricaoViva(pointer.organization_id, contactIds);
 
+      // TurboCRM: teto diário por responsável. Falha FECHADA como os demais
+      // tetos: sem como contar, ninguém entra.
+      const tetoDiario = pointer.teto_diario_por_responsavel ?? 0;
+      const usoPorDono = new Map<string, number>();
+      let donos = new Map<string, string>();
+      let ordemNoLote = 0;
+      if (tetoDiario > 0) {
+        if (!db.loadContatosInscritosDesde || !db.loadResponsaveisDosContatos) {
+          summary.skipped_teto_diario += contactIds.length;
+          continue;
+        }
+        const desde = new Date(clock().getTime() - JANELA_DO_TETO_MS).toISOString();
+        const jaInscritos = await db.loadContatosInscritosDesde(pointer.organization_id, pointer.id, desde);
+        donos = await db.loadResponsaveisDosContatos(pointer.organization_id, [
+          ...new Set([...contactIds, ...jaInscritos]),
+        ]);
+        for (const c of jaInscritos) {
+          const dono = donos.get(c) ?? SEM_RESPONSAVEL;
+          usoPorDono.set(dono, (usoPorDono.get(dono) ?? 0) + 1);
+        }
+      }
+
       for (const contactId of contactIds) {
         if (comRetorno.has(contactId)) {
           summary.skipped_pending_return++;
@@ -464,13 +501,26 @@ export async function runSilenceSweep(deps: SilenceSweepDeps): Promise<SilenceSw
           summary.skipped_existing++;
           continue;
         }
+        let proximaAvaliacao = nextEvalAt;
+        if (tetoDiario > 0) {
+          const dono = donos.get(contactId) ?? SEM_RESPONSAVEL;
+          const uso = usoPorDono.get(dono) ?? 0;
+          if (uso >= tetoDiario) {
+            summary.skipped_teto_diario++;
+            continue;
+          }
+          usoPorDono.set(dono, uso + 1);
+          // Espaça o primeiro passo: o lote do dia não sai de uma vez pelo número.
+          proximaAvaliacao = new Date(clock().getTime() + ordemNoLote * ESPACO_ENTRE_INICIOS_MS).toISOString();
+          ordemNoLote++;
+        }
         const { inserted } = await db.insertEnrollment({
           organization_id: pointer.organization_id,
           pointer_id: pointer.id,
           version_id: pointer.active_version_id,
           contact_id: contactId,
           current_node_id: trigger.id,
-          next_eval_at: nextEvalAt,
+          next_eval_at: proximaAvaliacao,
           agent_id: agentId,
         });
         if (inserted) summary.enrolled++;
@@ -508,6 +558,13 @@ const STATUS_ENCERRADOS = ["completed", "cancelled", "dead"] as const;
    consulta". */
 /** Teto de linhas por resposta do PostgREST (`max-rows`); páginas maiores voltam cortadas em silêncio. */
 const PAGINA_DE_INSCRICOES = 1000;
+
+/** TurboCRM: a cota do teto diário é de 24 h corridas, não do dia do calendário. */
+const JANELA_DO_TETO_MS = 24 * 60 * 60_000;
+/** TurboCRM: intervalo entre os primeiros envios de um mesmo lote com teto diário. */
+const ESPACO_ENTRE_INICIOS_MS = 3 * 60_000;
+/** TurboCRM: contatos sem responsável dividem uma cota só. */
+const SEM_RESPONSAVEL = "__sem_responsavel__";
 
 /** Production adapter: `SilenceSweepDb` sobre o client service-role real. */
 export function createSupabaseSilenceSweepDb(admin: SupabaseClient): SilenceSweepDb {
@@ -552,6 +609,9 @@ export function createSupabaseSilenceSweepDb(admin: SupabaseClient): SilenceSwee
           ...(parsed.data.params.exige_resposta_da_equipe ? { exige_resposta_da_equipe: true } : {}),
           ...(parsed.data.params.max_enrollments_por_contato
             ? { max_enrollments_por_contato: parsed.data.params.max_enrollments_por_contato }
+            : {}),
+          ...(parsed.data.params.teto_diario_por_responsavel
+            ? { teto_diario_por_responsavel: parsed.data.params.teto_diario_por_responsavel }
             : {}),
           handoff_policy:
             row.handoff_policy === "allow" || row.handoff_policy === "cancel" ? row.handoff_policy : "pause",
@@ -771,6 +831,73 @@ export function createSupabaseSilenceSweepDb(admin: SupabaseClient): SilenceSwee
         }
       }
       return contagem;
+    },
+
+    async loadContatosInscritosDesde(orgId, pointerId, desdeIso) {
+      const ids: string[] = [];
+      for (let de = 0; ; de += PAGINA_DE_INSCRICOES) {
+        const { data, error } = await admin
+          .from("followup_enrollments")
+          .select("contact_id")
+          .eq("organization_id", orgId)
+          .eq("pointer_id", pointerId)
+          .gte("started_at", desdeIso)
+          .order("id")
+          .range(de, de + PAGINA_DE_INSCRICOES - 1);
+        if (error) throw new Error(error.message);
+        const linhas = (data ?? []) as Array<{ contact_id: string }>;
+        for (const row of linhas) ids.push(row.contact_id);
+        if (linhas.length < PAGINA_DE_INSCRICOES) break;
+      }
+      return ids;
+    },
+
+    async loadResponsaveisDosContatos(orgId, contactIds) {
+      const donos = new Map<string, string>();
+      for (let i = 0; i < contactIds.length; i += LOTE_DE_CONTATOS) {
+        const lote = contactIds.slice(i, i + LOTE_DE_CONTATOS);
+        const [leads, conversas] = await Promise.all([
+          admin
+            .from("crm_leads")
+            .select("contact_id, owner_user_id, updated_at")
+            .eq("organization_id", orgId)
+            .eq("status", "open")
+            .not("owner_user_id", "is", null)
+            .in("contact_id", lote),
+          admin
+            .from("conversations")
+            .select("contact_id, assigned_to_user_id, updated_at")
+            .eq("organization_id", orgId)
+            .not("assigned_to_user_id", "is", null)
+            .in("contact_id", lote),
+        ]);
+        if (leads.error) throw new Error(leads.error.message);
+        if (conversas.error) throw new Error(conversas.error.message);
+        // A conversa entra primeiro e o negócio sobrescreve: o dono do negócio manda.
+        const maisRecente = (linhas: Array<{ contact_id: string; dono: string; updated_at: string }>) => {
+          const vistos = new Map<string, string>();
+          for (const l of linhas) {
+            const atual = vistos.get(l.contact_id);
+            if (!atual || l.updated_at > atual) {
+              vistos.set(l.contact_id, l.updated_at);
+              donos.set(l.contact_id, l.dono);
+            }
+          }
+        };
+        maisRecente(
+          ((conversas.data ?? []) as Array<{ contact_id: string; assigned_to_user_id: string; updated_at: string }>).map(
+            (c) => ({ contact_id: c.contact_id, dono: c.assigned_to_user_id, updated_at: c.updated_at }),
+          ),
+        );
+        maisRecente(
+          ((leads.data ?? []) as Array<{ contact_id: string; owner_user_id: string; updated_at: string }>).map((l) => ({
+            contact_id: l.contact_id,
+            dono: l.owner_user_id,
+            updated_at: l.updated_at,
+          })),
+        );
+      }
+      return donos;
     },
 
     // A leitura é a do módulo compartilhado: a mesma pergunta que a condição da
