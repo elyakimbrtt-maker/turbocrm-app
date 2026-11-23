@@ -30,6 +30,7 @@ import { FilterBar } from "@/components/kanban/FilterBar";
 import { BulkActionBar } from "@/components/kanban/BulkActionBar";
 import { ExportarLeadsDoFunil } from "@/components/kanban/ExportarLeadsDoFunil";
 import { NewLeadDialog } from "@/components/kanban/NewLeadDialog";
+import { CadastroRapidoDeLead } from "@/components/kanban/CadastroRapidoDeLead";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -221,6 +222,8 @@ export function PipelinePageClient({
   );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [newOpen, setNewOpen] = useState(false);
+  // TurboCRM: o botão abre o cadastro rápido; o completo fica a um clique.
+  const [rapidoOpen, setRapidoOpen] = useState(false);
   /**
    * A densidade dos cards do quadro (issue #3461, item 2). Preferência de quem
    * olha, gravada no navegador — ver `useDensidadeDoQuadro` para por que não é
@@ -461,7 +464,7 @@ export function PipelinePageClient({
               aba não funciona. As etapas vêm da leitura leve. */}
           {!arquivado && (
             <Button
-              onClick={() => setNewOpen(true)}
+              onClick={() => setRapidoOpen(true)}
               disabled={etapasIniciais.length === 0}
               className="shrink-0"
             >
@@ -482,6 +485,15 @@ export function PipelinePageClient({
             {t("Funis")}
           </Link>
         </p>
+      )}
+      {etapasIniciais.length > 0 && (
+        <CadastroRapidoDeLead
+          open={rapidoOpen}
+          onOpenChange={setRapidoOpen}
+          pipelineId={pipelineId}
+          stages={data?.stages ?? etapasIniciais}
+          onCadastroCompleto={() => setNewOpen(true)}
+        />
       )}
       {etapasIniciais.length > 0 && (
         <NewLeadDialog

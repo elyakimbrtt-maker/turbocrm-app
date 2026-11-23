@@ -3284,6 +3284,22 @@ export const DICIONARIO: Traducoes = {
   "Quantas vezes no máximo, por contato (opcional)": {
     es: "Cuántas veces como máximo, por contacto (opcional)",
   },
+  "Novo cliente": { es: "Nuevo cliente" },
+  "Telefone (WhatsApp)": { es: "Teléfono (WhatsApp)" },
+  "CPF ou CNPJ": { es: "CPF o CNPJ" },
+  "Cadastrar cliente": { es: "Registrar cliente" },
+  "Cliente cadastrado": { es: "Cliente registrado" },
+  "Este funil não tem etapa aberta.": { es: "Este embudo no tiene etapa abierta." },
+  "Este cliente já está no funil.": { es: "Este cliente ya está en el embudo." },
+  "Abrir o negócio que já existe": { es: "Abrir el negocio que ya existe" },
+  "Cadastro completo (valor, etapa, tags)": { es: "Registro completo (valor, etapa, etiquetas)" },
+  "Telefone com DDD: 10 ou 11 números": { es: "Teléfono con código de área: 10 u 11 números" },
+  "Entra em {etapa}. Documentos e contrato você anexa no card.": {
+    es: "Entra en {etapa}. Documentos y contrato los adjuntas en la tarjeta.",
+  },
+  "CPF inválido": { es: "CPF inválido" },
+  "CNPJ inválido": { es: "CNPJ inválido" },
+  "Digite os 11 números do CPF ou os 14 do CNPJ": { es: "Escribe los 11 números del CPF o los 14 del CNPJ" },
   "Contatos novos por responsável a cada 24 h (opcional)": {
     es: "Contactos nuevos por responsable cada 24 h (opcional)",
   },

@@ -70,6 +70,8 @@ vi.mock("@/hooks/kanban/useAssignableAgents", () => ({
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/components/kanban/FilterBar", () => ({ FilterBar: () => null }));
 vi.mock("@/components/kanban/NewLeadDialog", () => ({ NewLeadDialog: () => null }));
+vi.mock("@/components/kanban/CadastroRapidoDeLead", () => ({ CadastroRapidoDeLead: () => null }));
+vi.mock("@/components/kanban/AbrirConversaDoLead", () => ({ AbrirConversaDoLead: () => null, temAlvoParaAbrir: () => false }));
 vi.mock("@/components/kanban/KanbanBoard", () => ({ KanbanBoard: () => null }));
 // A ficha do negócio é a MESMA do quadro (dossiê, tarefas, propostas): abrir o
 // dossiê inteiro aqui mediria a ficha, não a aba.
