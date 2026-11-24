@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { useActiveOrg, usePermission, useUser } from "@/hooks/auth/AuthProvider";
 import { ROLE_RANK } from "@/lib/auth/types";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FileUploadCustomField } from "./FileUploadCustomField";
+import { FichaDoCliente } from "./FichaDoCliente";
 import { useLeadTimeline } from "@/hooks/leads/useLeadTimeline";
 import type { Lead } from "@/lib/types/leads";
 import type { Stage } from "@/lib/kanban/types";
@@ -131,6 +133,11 @@ export function LeadDossier({
   // O atalho do cabeçalho precisa rolar DEPOIS de a seção estar aberta: rolar
   // num mesmo tique mediria a altura de antes, com os campos ainda escondidos.
   const [pedidoDeRolagem, setPedidoDeRolagem] = useState(0);
+  // TurboCRM: o card abre enxuto — ficha do cliente e documentos —; contato
+  // completo e dados do negócio (valor, tags…) ficam em "Mais informações".
+  const [maisAberto, setMaisAberto] = useState(false);
+  const camposDeArquivo = fieldDefs.filter((f) => f.type === "file");
+  const camposSemArquivo = fieldDefs.filter((f) => f.type !== "file");
   useEffect(() => {
     if (pedidoDeRolagem === 0) return;
     campos.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -176,10 +183,9 @@ export function LeadDossier({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-md"
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="flex w-[calc(100vw-2rem)] max-w-xl flex-col gap-0 overflow-y-auto"
         // Observável pelo mesmo motivo do board: "a assinatura morreu" e "nada
         // aconteceu" têm a mesma aparência, que é silêncio.
         data-realtime-status={timeline.realtimeStatus.toLowerCase()}
@@ -188,9 +194,9 @@ export function LeadDossier({
         // negócio sem novidade é um estado normal.
         data-refetch-divergencias={timeline.seguranca.divergencias}
       >
-        <SheetHeader className="pb-3">
-          <SheetTitle className="text-base leading-6">{lead.title}</SheetTitle>
-        </SheetHeader>
+        <DialogHeader className="pb-3">
+          <DialogTitle className="pr-8 text-base leading-6">{lead.title}</DialogTitle>
+        </DialogHeader>
 
         {/* ① cabeçalho vivo */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border pb-3 text-xs">
@@ -232,6 +238,7 @@ export function LeadDossier({
             onClick={() => {
               // Se os campos estiverem recolhidos, o clique também os abre:
               // rolar até um título fechado entregaria um destino vazio.
+              setMaisAberto(true);
               abrir("dados-do-negocio");
               setPedidoDeRolagem((n) => n + 1);
             }}
@@ -269,6 +276,36 @@ export function LeadDossier({
           phone={lead.contact_phone}
         />
 
+        {/* TurboCRM: o essencial da venda de moto, sempre aberto. */}
+        <FichaDoCliente contactId={lead.contact_id} leadId={lead.id} />
+
+        {camposDeArquivo.length > 0 && (
+          <div className="space-y-3 border-t border-border py-3">
+            {camposDeArquivo.map((campo) => (
+              <FileUploadCustomField
+                key={campo.key}
+                fieldKey={campo.key}
+                label={campo.label}
+                required={campo.required}
+                leadId={lead.id}
+              />
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setMaisAberto((v) => !v)}
+          className="flex w-full items-center justify-between border-t border-border py-3 text-sm text-text-muted hover:text-text"
+          aria-expanded={maisAberto}
+          data-testid="dossie-mais-informacoes"
+        >
+          <span>{t("Mais informações (contato completo, valor, tags)")}</span>
+          <span aria-hidden>{maisAberto ? "−" : "+"}</span>
+        </button>
+
+        {maisAberto && (
+        <>
         {/* ① Contato — os dados do CLIENTE: telefone e e-mail numa aba, links
             (Instagram, site, Google Meu Negócio…) na outra. Vêm do contato, não
             do lead. Primeira porque é o contexto de quem está falando. */}
@@ -304,9 +341,11 @@ export function LeadDossier({
               podeDecidir={podeConfirmarDoDocumento}
               aoDecidir={(confirmado) => formulario.current?.confirmarCampo(confirmado)}
             />
-            <LeadFieldsForm lead={lead} pipelineId={pipelineId} fieldDefs={fieldDefs} controle={formulario} />
+            <LeadFieldsForm lead={lead} pipelineId={pipelineId} fieldDefs={camposSemArquivo} controle={formulario} />
           </div>
         </SecaoDoDossie>
+        </>
+        )}
 
         {/* As tarefas SEGUEM antes da linha do tempo: a timeline conta o que já
             aconteceu, a tarefa é o que ainda falta fazer — e quem abre o card
@@ -357,7 +396,7 @@ export function LeadDossier({
           pipelineId={pipelineId}
           podeCriar={podeCriarProposta}
         />
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

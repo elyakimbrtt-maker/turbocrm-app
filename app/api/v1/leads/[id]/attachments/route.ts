@@ -27,6 +27,9 @@ const ALLOWED_MIMES = new Set([
   "image/jpeg",
   "image/webp",
   "image/jpg",
+  // TurboCRM: contrato e proposta em Word.
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
 
 interface RouteCtx {

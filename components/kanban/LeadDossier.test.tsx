@@ -1,5 +1,5 @@
 // components/kanban/LeadDossier.test.tsx
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,6 +59,8 @@ vi.mock("@/hooks/leads/useLeadTimeline", () => ({
   }),
 }));
 
+vi.mock("./FichaDoCliente", () => ({ FichaDoCliente: () => <div data-peca="ficha" /> }));
+vi.mock("./FileUploadCustomField", () => ({ FileUploadCustomField: () => null }));
 vi.mock("./ContatoDoNegocio", () => ({ ContatoDoNegocio: () => <div data-peca="contato" /> }));
 vi.mock("./LeadFieldsForm", () => ({ LeadFieldsForm: () => <div data-peca="campos" /> }));
 vi.mock("./TarefasDoNegocio", () => ({ TarefasDoNegocio: () => <div data-peca="tarefas" /> }));
@@ -95,7 +97,7 @@ const LEAD = {
 } as unknown as Lead;
 
 function montarDossie() {
-  return render(
+  const r = render(
     <LeadDossier
       open
       onOpenChange={() => undefined}
@@ -105,6 +107,9 @@ function montarDossie() {
       stageName="Novo"
     />,
   );
+  // TurboCRM: contato completo e dados do negócio ficam em "Mais informações".
+  fireEvent.click(screen.getByTestId("dossie-mais-informacoes"));
+  return r;
 }
 
 /** Os identificadores das seções, NA ORDEM DO DOM. */

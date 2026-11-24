@@ -3285,6 +3285,23 @@ export const DICIONARIO: Traducoes = {
     es: "Cuántas veces como máximo, por contacto (opcional)",
   },
   "Novo cliente": { es: "Nuevo cliente" },
+  "Adicionar CPF": { es: "Agregar CPF" },
+  "Cliente de teste: entra sem telefone e com a tag teste.": {
+    es: "Cliente de prueba: entra sin teléfono y con la etiqueta teste.",
+  },
+  CPF: { es: "CPF" },
+  "CPF adicionado ao negócio": { es: "CPF agregado al negocio" },
+  "Dados do cliente salvos": { es: "Datos del cliente guardados" },
+  "Digite só para trocar": { es: "Escribe solo para cambiarlo" },
+  "Este negócio ainda não tem cliente ligado.": { es: "Este negocio aún no tiene cliente vinculado." },
+  "Mais informações (contato completo, valor, tags)": { es: "Más información (contacto completo, valor, etiquetas)" },
+  "Nenhum. Use o + quando o financiamento for no CPF de outra pessoa.": {
+    es: "Ninguno. Usa el + cuando el financiamiento sea con el CPF de otra persona.",
+  },
+  "Outros CPFs para financiamento": { es: "Otros CPF para financiamiento" },
+  Parentesco: { es: "Parentesco" },
+  "Salvar dados do cliente": { es: "Guardar datos del cliente" },
+  "cadastrado ✓": { es: "registrado ✓" },
   "Telefone (WhatsApp)": { es: "Teléfono (WhatsApp)" },
   "CPF ou CNPJ": { es: "CPF o CNPJ" },
   "Cadastrar cliente": { es: "Registrar cliente" },
@@ -18913,6 +18930,9 @@ export const DICIONARIO: Traducoes = {
   },
   "PDF, PNG, JPG ou WebP (até 50 MB)": {
     es: "PDF, PNG, JPG o WebP (hasta 50 MB)",
+  },
+  "PDF, Word, PNG, JPG ou WebP (até 50 MB)": {
+    es: "PDF, Word, PNG, JPG o WebP (hasta 50 MB)",
   },
   "Baixar arquivo": {
     es: "Descargar archivo",

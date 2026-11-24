@@ -1,5 +1,5 @@
 // tests/unit/revisao-do-documento-no-dossie.test.tsx
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LeadDossier } from "@/components/kanban/LeadDossier";
@@ -49,6 +49,8 @@ vi.mock("@/components/kanban/ContatoDoNegocio", () => ({ ContatoDoNegocio: () =>
 vi.mock("@/components/kanban/TarefasDoNegocio", () => ({ TarefasDoNegocio: () => null }));
 vi.mock("@/components/kanban/PropostasDoNegocio", () => ({ PropostasDoNegocio: () => null }));
 vi.mock("@/components/kanban/ConversaNoDossie", () => ({ ConversaNoDossie: () => null }));
+vi.mock("@/components/kanban/FichaDoCliente", () => ({ FichaDoCliente: () => null }));
+vi.mock("@/components/kanban/FileUploadCustomField", () => ({ FileUploadCustomField: () => null }));
 vi.mock("@/components/kanban/ScoreSlot", () => ({ ScoreSlot: () => null }));
 vi.mock("@/components/kanban/OwnerBadge", () => ({ OwnerBadge: () => null }));
 vi.mock("@/components/kanban/LeadTimeline", () => ({ LeadTimeline: () => null }));
@@ -115,6 +117,7 @@ describe("a revisão do documento aparece NO CARD do negócio (#3316)", () => {
       />,
     );
 
+    fireEvent.click(screen.getByTestId("dossie-mais-informacoes"));
     // O DOM do card: a proposta está DENTRO da seção dos campos do negócio.
     const revisao = await screen.findByText(/Localizador: ABC123/);
     const secao = document.querySelector('[data-secao="dados-do-negocio"]');

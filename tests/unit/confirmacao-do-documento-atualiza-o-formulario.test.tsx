@@ -1,5 +1,5 @@
 // O dossiê, a revisão e o formulário são reais; as peças vizinhas não participam desta escrita.
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 
@@ -35,6 +35,8 @@ vi.mock("@/components/kanban/ContatoDoNegocio", () => ({ ContatoDoNegocio: () =>
 vi.mock("@/components/kanban/TarefasDoNegocio", () => ({ TarefasDoNegocio: () => null }));
 vi.mock("@/components/kanban/PropostasDoNegocio", () => ({ PropostasDoNegocio: () => null }));
 vi.mock("@/components/kanban/ConversaNoDossie", () => ({ ConversaNoDossie: () => null }));
+vi.mock("@/components/kanban/FichaDoCliente", () => ({ FichaDoCliente: () => null }));
+vi.mock("@/components/kanban/FileUploadCustomField", () => ({ FileUploadCustomField: () => null }));
 vi.mock("@/components/kanban/ScoreSlot", () => ({ ScoreSlot: () => null }));
 vi.mock("@/components/kanban/OwnerBadge", () => ({ OwnerBadge: () => null }));
 vi.mock("@/components/kanban/LeadTimeline", () => ({ LeadTimeline: () => null }));
@@ -92,6 +94,7 @@ describe("confirmar no dossiê atualiza o campo visível sem apagar outro rascun
     const user = userEvent.setup();
     render(<LeadDossier open onOpenChange={() => undefined} lead={LEAD}
       pipelineId="funil-1" fieldDefs={FIELD_DEFS} stageName="Novo" />);
+    fireEvent.click(screen.getByTestId("dossie-mais-informacoes"));
     const numero = screen.getByRole("spinbutton", { name: "Medida do documento" });
     const localizador = screen.getByRole("textbox", { name: "Localizador do card" });
     expect(numero).toHaveValue(0);
@@ -113,6 +116,7 @@ describe("confirmar no dossiê atualiza o campo visível sem apagar outro rascun
     const user = userEvent.setup();
     const props = { open: true, onOpenChange: () => undefined, pipelineId: "funil-1", fieldDefs: FIELD_DEFS, stageName: "Novo" };
     const { rerender } = render(<LeadDossier {...props} lead={LEAD} />);
+    fireEvent.click(screen.getByTestId("dossie-mais-informacoes"));
     await user.click(await screen.findByRole("button", { name: /^Está certo, salvar$/ }));
     await waitFor(() => expect(screen.getByRole("spinbutton", { name: "Medida do documento" })).toHaveValue(1.234));
     rerender(<LeadDossier {...props} lead={{ ...LEAD, id: "outro-card", custom_fields: { medida: 7 } }} />);

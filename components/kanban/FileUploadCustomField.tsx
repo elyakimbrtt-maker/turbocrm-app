@@ -293,7 +293,7 @@ export function FileUploadCustomField({
             ref={fileInputRef}
             type="file"
             multiple
-            accept="application/pdf,image/png,image/jpeg,image/webp,image/jpg"
+            accept="application/pdf,image/png,image/jpeg,image/webp,image/jpg,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="hidden"
             onChange={handleFileSelected}
             disabled={isUploading || disabled}
@@ -324,7 +324,7 @@ export function FileUploadCustomField({
                   <span>{t("Arraste arquivos aqui ou clique para selecionar")}</span>
                 </div>
                 <span className="text-[10px] text-text-muted">
-                  {t("PDF, PNG, JPG ou WebP (até 50 MB)")}
+                  {t("PDF, Word, PNG, JPG ou WebP (até 50 MB)")}
                 </span>
               </div>
             )}

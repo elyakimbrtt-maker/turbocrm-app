@@ -78,6 +78,8 @@ vi.mock("@/hooks/leads/useReactivations", () => ({ useReactivations: () => ({ da
 vi.mock("@/lib/api/client", () => ({
   apiClient: { get: vi.fn(() => new Promise<never>(() => {})), post: vi.fn(), patch: vi.fn() },
 }));
+vi.mock("@/components/kanban/FichaDoCliente", () => ({ FichaDoCliente: () => null }));
+vi.mock("@/components/kanban/FileUploadCustomField", () => ({ FileUploadCustomField: () => null }));
 
 const QUADRO = {
   pipeline: { id: "p-1", name: "Comercial 2025", settings: {}, is_archived: true },

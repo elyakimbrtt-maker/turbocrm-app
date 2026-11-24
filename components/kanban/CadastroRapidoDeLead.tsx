@@ -46,6 +46,7 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
   const [documento, setDocumento] = useState("");
+  const [nascimento, setNascimento] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [existente, setExistente] = useState<Existente | null>(null);
 
@@ -53,13 +54,19 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
     .filter((s) => !s.is_won && !s.is_lost && !s.is_archived)
     .sort((a, b) => a.position - b.position)[0];
   const digitosDoTelefone = telefone.replace(/\D/g, "");
-  const doc = lerDocumento(documento);
+  // TurboCRM: telefone só de zeros (00000) = cliente de TESTE. Nasce sem telefone,
+  // sem CPF (0000 é aceito) e com a tag "teste", para a equipe treinar o cadastro.
+  const ehTeste = /^0{4,}$/.test(digitosDoTelefone);
+  const documentoDeTeste = ehTeste && /^0+$/.test(documento.replace(/\D/g, ""));
+  const doc = documentoDeTeste ? ({ tipo: "vazio" } as const) : lerDocumento(documento);
   const erroDoTelefone =
-    digitosDoTelefone.length > 0 && digitosDoTelefone.length < 10 ? t("Telefone com DDD: 10 ou 11 números") : null;
+    !ehTeste && digitosDoTelefone.length > 0 && digitosDoTelefone.length < 10
+      ? t("Telefone com DDD: 10 ou 11 números")
+      : null;
   const erroDoDocumento = doc.tipo === "invalido" && documento.replace(/\D/g, "").length >= 11 ? t(doc.motivo) : null;
   const pode =
     nome.trim().length >= 2 &&
-    digitosDoTelefone.length >= 10 &&
+    (ehTeste || digitosDoTelefone.length >= 10) &&
     doc.tipo !== "invalido" &&
     Boolean(primeiraEtapa) &&
     !salvando;
@@ -69,6 +76,7 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
       setNome("");
       setTelefone("");
       setDocumento("");
+      setNascimento("");
       setExistente(null);
     }
     onOpenChange(v);
@@ -79,12 +87,11 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
   }
 
   async function contatoDoCadastro(): Promise<{ id: string; novo: boolean }> {
-    const corpo: Record<string, unknown> = {
-      name: nome.trim(),
-      phone_number: `+55${digitosDoTelefone}`,
-      source: "manual",
-    };
+    const corpo: Record<string, unknown> = ehTeste
+      ? { name: nome.trim(), source: "manual", tags: ["teste"] }
+      : { name: nome.trim(), phone_number: `+55${digitosDoTelefone}`, source: "manual" };
     if (doc.tipo === "cpf") corpo.cpf = doc.digitos;
+    if (nascimento) corpo.birthdate = nascimento;
     // shortcut: CNPJ vai em custom_fields do contato; promover a coluna se virar filtro/relatório.
     if (doc.tipo === "cnpj") corpo.custom_fields = { cnpj: doc.digitos };
     try {
@@ -183,6 +190,7 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
               data-testid="rapido-telefone"
             />
             {erroDoTelefone && <p className="text-xs text-destructive">{erroDoTelefone}</p>}
+            {ehTeste && <p className="text-xs text-amber-600">{t("Cliente de teste: entra sem telefone e com a tag teste.")}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="rapido-documento">{t("CPF ou CNPJ")}</Label>
@@ -197,6 +205,16 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
               data-testid="rapido-documento"
             />
             {erroDoDocumento && <p className="text-xs text-destructive">{erroDoDocumento}</p>}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="rapido-nascimento">{t("Data de nascimento")}</Label>
+            <Input
+              id="rapido-nascimento"
+              type="date"
+              value={nascimento}
+              onChange={(e) => setNascimento(e.target.value)}
+              data-testid="rapido-nascimento"
+            />
           </div>
 
           {existente && (
