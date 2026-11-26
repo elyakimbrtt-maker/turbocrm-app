@@ -48,7 +48,7 @@ interface Props {
   contactId?: string | null;
   phone?: string | null;
   /** `card` = linha compacta do funil; `dossie` = bloco do painel do lead. */
-  variante?: "card" | "dossie";
+  variante?: "card" | "dossie" | "icone";
 }
 
 /**
@@ -141,6 +141,25 @@ export function AbrirConversaDoLead({ contactId, phone, variante = "card" }: Pro
             aria-hidden
           />
         )}
+      </button>
+    );
+  }
+
+  // TurboCRM: só o círculo verde, para a lista do celular (estilo WhatsApp).
+  if (variante === "icone") {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          void abrir();
+        }}
+        disabled={!podeAbrir || abrindo}
+        aria-busy={abrindo}
+        aria-label={podeAbrir ? t("Abrir conversa no Inbox") : semTelefone}
+        className="tcrm-acao-conversa-icone flex h-10 w-10 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
+      >
+        <WhatsappLogo size={20} weight="fill" aria-hidden />
       </button>
     );
   }

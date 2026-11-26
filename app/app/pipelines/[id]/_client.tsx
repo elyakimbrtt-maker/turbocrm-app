@@ -220,8 +220,15 @@ export function PipelinePageClient({
     },
     [router, pathname, searchParams],
   );
+  // TurboCRM: no celular o quadro de colunas não cabe; sem `?visao` na URL, abre na Lista.
+  useEffect(() => {
+    if (searchParams.get("visao") || searchParams.get("lead")) return;
+    if (window.matchMedia?.("(max-width: 767px)").matches) mudarVisao("lista");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só na primeira abertura
+  }, []);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [newOpen, setNewOpen] = useState(false);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   // TurboCRM: o botão abre o cadastro rápido; o completo fica a um clique.
   const [rapidoOpen, setRapidoOpen] = useState(false);
   /**
@@ -388,7 +395,9 @@ export function PipelinePageClient({
         */}
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           {data && ROLE_RANK[role] >= ROLE_RANK.manager && (
-            <ExportarLeadsDoFunil leads={filteredLeads} stages={data.stages} nomeDoFunil={nomeAtual} />
+            <span className="hidden sm:contents">
+              <ExportarLeadsDoFunil leads={filteredLeads} stages={data.stages} nomeDoFunil={nomeAtual} />
+            </span>
           )}
           {/* A DENSIDADE DOS CARDS (issue #3461, item 2) mora AO LADO das abas
               da visão, e só no Quadro: é a mesma família de escolha ("como eu
@@ -403,6 +412,7 @@ export function PipelinePageClient({
               aria-pressed={cardsCompactos}
               title={t("Cards compactos")}
               data-testid="densidade-do-quadro"
+              className="hidden sm:inline-flex"
               onClick={alternarDensidade}
             >
               {t("Compacta")}
@@ -456,19 +466,37 @@ export function PipelinePageClient({
               >
                 {t("Calendário")}
               </button>
+              {/* TurboCRM: o Inbox a um toque do funil, na mesma fileira das visões. */}
+              <Link
+                href="/app/inbox"
+                data-testid="visao-inbox"
+                className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t("Inbox")}
+              </Link>
             </div>
           )}
           {/* O portão do diálogo é a EXISTÊNCIA DE ETAPA, não a de quadro: numa
               tela aberta direto na Lista (#3172, item 4 do CR) não há quadro, e
               um botão apagado ao lado de uma lista que abriu seria dizer que a
               aba não funciona. As etapas vêm da leitura leve. */}
+          {/* TurboCRM: no celular os filtros ficam guardados atrás deste botão. */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="sm:hidden"
+            aria-expanded={filtrosAbertos}
+            onClick={() => setFiltrosAbertos((v) => !v)}
+          >
+            {t("Filtros")}
+          </Button>
           {!arquivado && (
             <Button
               onClick={() => setRapidoOpen(true)}
               disabled={etapasIniciais.length === 0}
-              className="shrink-0"
+              className="shrink-0 max-sm:fixed max-sm:right-4 max-sm:bottom-24 max-sm:z-40 max-sm:h-14 max-sm:w-14 max-sm:rounded-full max-sm:p-0 max-sm:shadow-lg"
             >
-              <Plus size={16} className="mr-2" /> {t("Novo negócio")}
+              <Plus size={16} className="sm:mr-2" /> <span className="sr-only sm:not-sr-only">{t("Novo negócio")}</span>
             </Button>
           )}
         </div>
@@ -514,12 +542,14 @@ export function PipelinePageClient({
           settings={data?.pipeline.settings ?? funilInicial.settings}
         />
       )}
-      <FilterBar
+      <div className={cn(filtrosAbertos ? "block" : "hidden", "sm:block")}>
+        <FilterBar
         filters={filters}
         onChange={setFilters}
         leads={data?.leads ?? []}
         settings={data?.pipeline.settings}
       />
+      </div>
       {visaoEfetiva === "lista" ? (
         /**
          * ⭐ A LISTA NÃO ESPERA O QUADRO (#3172, item 4 do CR) — e é por isso

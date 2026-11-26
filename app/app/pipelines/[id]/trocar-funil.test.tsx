@@ -259,8 +259,9 @@ describe("a terceira aba do funil (Lista)", () => {
     // A página 1 é o que a lista pede ao montar; sem `?page=` a lista não é
     // paginada — é o quadro com outra cara.
     expect(useLeadsPaginados).toHaveBeenLastCalledWith("p-1", 1, {});
-    expect(screen.getByText("Negócio A")).toBeTruthy();
-    expect(screen.getByText("Negócio B")).toBeTruthy();
+    // A linha aparece duas vezes: tabela (computador) e lista do celular — o CSS escolhe uma.
+    expect(screen.getAllByText("Negócio A").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Negócio B").length).toBeGreaterThan(0);
   });
 
   it("`Próxima` avança a página — o pedido ao banco muda, não o filtro da lista", async () => {

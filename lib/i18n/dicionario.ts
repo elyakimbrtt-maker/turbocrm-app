@@ -3285,6 +3285,18 @@ export const DICIONARIO: Traducoes = {
     es: "Cuántas veces como máximo, por contacto (opcional)",
   },
   "Novo cliente": { es: "Nuevo cliente" },
+  "Ativar notificações": { es: "Activar notificaciones" },
+  "Agora não": { es: "Ahora no" },
+  Filtros: { es: "Filtros" },
+  "Ative as notificações neste aparelho para saber na hora quando chegar cliente ou mensagem.": {
+    es: "Active las notificaciones en este dispositivo para saber al instante cuando llegue un cliente o un mensaje.",
+  },
+  "No iPhone: toque em Compartilhar › Adicionar à Tela de Início, abra o CRM pelo ícone e ative as notificações.": {
+    es: "En el iPhone: toque Compartir › Agregar a inicio, abra el CRM desde el ícono y active las notificaciones.",
+  },
+  "As notificações estão bloqueadas neste navegador. Libere nas configurações do site para receber os avisos.": {
+    es: "Las notificaciones están bloqueadas en este navegador. Permítalas en la configuración del sitio para recibir los avisos.",
+  },
   "Adicionar CPF": { es: "Agregar CPF" },
   "Cliente de teste: entra sem telefone e com a tag teste.": {
     es: "Cliente de prueba: entra sin teléfono y con la etiqueta teste.",

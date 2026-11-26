@@ -184,7 +184,42 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
           {chaveDoFiltro ? t("Nenhum negócio com este filtro.") : t("Nenhum negócio nesta página.")}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <>
+        {/* TurboCRM: no celular, uma conversa por linha (estilo WhatsApp): toque abre o card. */}
+        <ul className="divide-y rounded-md border bg-background md:hidden" data-testid="lista-celular">
+          {leads.map((l) => (
+            <li key={l.id} className="flex items-center gap-3 px-3 py-2.5">
+              <button
+                type="button"
+                onClick={() => setDossieId(l.id)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              >
+                <span
+                  aria-hidden
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-base font-semibold text-primary"
+                >
+                  {(l.title.trim()[0] ?? "?").toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate font-medium">{l.title}</span>
+                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                      {l.last_activity_at ? diaCurto.format(new Date(l.last_activity_at)) : ""}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="truncate rounded-md bg-muted px-1.5 py-0.5">{nomeDaEtapa(l.stage_id)}</span>
+                    {l.contact_phone && <span className="truncate">{l.contact_phone}</span>}
+                  </span>
+                </span>
+              </button>
+              {temAlvoParaAbrir(l.contact_id, l.contact_phone) && (
+                <AbrirConversaDoLead contactId={l.contact_id} phone={l.contact_phone} variante="icone" />
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-md border md:block">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
@@ -263,6 +298,7 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {!error && (pagina > 1 || (data?.hasMore ?? false)) && (
