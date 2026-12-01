@@ -3,7 +3,9 @@
 import { useLocaleDeData } from "@/hooks/i18n/useLocaleDeData";
 import { format } from "date-fns";
 import { useT } from "@/hooks/i18n/useT";
-import { ArrowBendUpLeft, ArrowBendUpRight, CalendarX, CaretDown, Check, Checks, Clock, PencilSimple, Robot, Trash, WarningOctagon } from "@/lib/ui/icons";
+import { ArrowBendUpLeft, ArrowBendUpRight, CalendarX, CaretDown, Check, Checks, Clock, FileText, PencilSimple, Robot, Trash, WarningOctagon } from "@/lib/ui/icons";
+import { toast } from "sonner";
+import { guardarNoCard } from "./guardarNoCard";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -194,7 +196,9 @@ export function MessageBubble({
   // Encaminhar vale para qualquer mensagem com conteúdo — recebida ou enviada.
   // Só não se encaminha o que foi apagado: o conteúdo saiu do ar de propósito.
   const podeEncaminhar = Boolean(onEncaminhar) && !apagada;
-  const temMenu = Boolean(onResponder || podeEncaminhar || (podeEditar && onEditar) || podeApagar || podeOcultar);
+  // TurboCRM: documento do cliente (CNH, RG, contrato) vai para o card com um clique.
+  const podeGuardarNoCard = hasMedia && !apagada;
+  const temMenu = Boolean(podeGuardarNoCard || onResponder || podeEncaminhar || (podeEditar && onEditar) || podeApagar || podeOcultar);
   const cartaoDeDocumentoVisivel = hasMedia && message.type === "document"
     && !editando && !apagada && !ocultaNoCrm;
   const reenvio = onReenviar
@@ -407,6 +411,21 @@ export function MessageBubble({
               {podeEncaminhar && (
                 <DropdownMenuItem onSelect={() => onEncaminhar?.(message)}>
                   <ArrowBendUpRight size={16} aria-hidden />{t("Encaminhar")}
+                </DropdownMenuItem>
+              )}
+              {podeGuardarNoCard && (
+                <DropdownMenuItem onSelect={() => {
+                  void guardarNoCard(message).then(
+                    () => toast.success(t("Guardado nos documentos do card")),
+                    (err: unknown) =>
+                      toast.error(
+                        err instanceof Error && err.message === "sem_card"
+                          ? t("Este cliente ainda não tem card no funil.")
+                          : t("Não consegui guardar no card."),
+                      ),
+                  );
+                }}>
+                  <FileText size={16} aria-hidden />{t("Guardar no card do cliente")}
                 </DropdownMenuItem>
               )}
               {podeEditar && onEditar && (

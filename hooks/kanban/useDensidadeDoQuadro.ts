@@ -28,12 +28,12 @@ export function useDensidadeDoQuadro(): {
   compacta: boolean;
   alternar: () => void;
 } {
-  const [densidade, setDensidade] = useState<DensidadeDoQuadro>("confortavel");
+  const [densidade, setDensidade] = useState<DensidadeDoQuadro>("compacta");
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(CHAVE_DA_DENSIDADE) === "compacta") {
-        setDensidade("compacta");
+      if (window.localStorage.getItem(CHAVE_DA_DENSIDADE) === "confortavel") {
+        setDensidade("confortavel");
       }
     } catch {
       // `localStorage` bloqueado (modo privado de alguns navegadores, política

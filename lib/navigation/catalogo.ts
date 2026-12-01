@@ -376,11 +376,14 @@ export const NAV_CATALOG = [
     // atendente de IA, dentro do Inbox. O humano não abre esta tela para
     // vender — abre para cadastrar o que vende.
     href: "/app/products",
-    label: "Produtos",
-    description: "O catálogo da loja, com o preço que o atendente de IA responde.",
+    // TurboCRM: na loja de motos o catálogo é o ESTOQUE, e o consultor oferece
+    // a moto daqui pela conversa — então fica no menu.
+    label: "Estoque",
+    description: "As motos da loja, com fotos e preço, para oferecer pela conversa.",
     icon: "Storefront",
     group: "crm",
     section: "Preparar a venda",
+    sidebar: true,
     // SEM `sidebar`: mora atrás de "Ver tudo em CRM".
     //
     // O critério é QUEM CONSOME a tela, e a descrição acima já o entrega: o

@@ -13,6 +13,7 @@ import {
 import { PaperPlaneTilt } from "@/lib/ui/icons";
 import { Button } from "@/components/ui/button";
 import { AttachMenu } from "@/components/inbox/composer/AttachMenu";
+import { EscolherMotoDoEstoque } from "@/components/inbox/composer/EscolherMotoDoEstoque";
 import { AttachmentPreviewDialog } from "@/components/inbox/composer/AttachmentPreviewDialog";
 import { ContactPickerDialog } from "@/components/inbox/composer/ContactPickerDialog";
 import { AudioRecorder } from "@/components/inbox/composer/AudioRecorder";
@@ -243,6 +244,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
    */
   const [pendingEm, setPendingEm] = useState<"reply" | "note">("reply");
   const [contactPickerOpen, setContactPickerOpen] = useState(false);
+  const [estoqueAberto, setEstoqueAberto] = useState(false);
   const [menuDismissed, setMenuDismissed] = useState(false);
   const [mode, setMode] = useState<"reply" | "note">(initialMode);
   /**
@@ -1190,6 +1192,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
             disabled={respostaBarrada}
             onPick={escolherArquivo}
             onPickContact={mode === "reply" ? () => setContactPickerOpen(true) : undefined}
+            onPickEstoque={mode === "reply" ? () => setEstoqueAberto(true) : undefined}
           />
           <EmojiButton
             disabled={isDisabled}
@@ -1365,6 +1368,7 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer(
           enviarAnexos(caption);
         }}
       />
+      <EscolherMotoDoEstoque open={estoqueAberto} onOpenChange={setEstoqueAberto} conversationId={conversationId} />
       <ContactPickerDialog
         open={contactPickerOpen}
         onOpenChange={setContactPickerOpen}

@@ -5,16 +5,18 @@ import { useT } from "@/hooks/i18n/useT";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { FileText, ImageSquare, Plus, UserCircle } from "@/lib/ui/icons";
+import { FileText, ImageSquare, Plus, Storefront, UserCircle } from "@/lib/ui/icons";
 
 interface Props {
   disabled?: boolean;
   onPick: (file: File) => void;
   onPickContact?: () => void;
+  /** TurboCRM: oferecer uma moto do Estoque (fotos + descrição). */
+  onPickEstoque?: () => void;
 }
 
 /** Menu "+" do composer (padrão WhatsApp): Fotos e vídeos / Documento / Contato. */
-export function AttachMenu({ disabled, onPick, onPickContact }: Props) {
+export function AttachMenu({ disabled, onPick, onPickContact, onPickEstoque }: Props) {
   const t = useT();
   const mediaRef = useRef<HTMLInputElement | null>(null);
   const docRef = useRef<HTMLInputElement | null>(null);
@@ -68,6 +70,17 @@ export function AttachMenu({ disabled, onPick, onPickContact }: Props) {
               <FileText size={18} weight="duotone" className="text-primary" aria-hidden />
               {t("Documento")}
             </button>
+            {onPickEstoque && (
+              <button
+                type="button"
+                className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted lg:min-h-0"
+                onClick={onPickEstoque}
+                data-testid="anexar-moto-do-estoque"
+              >
+                <Storefront size={18} weight="duotone" className="text-primary" aria-hidden />
+                {t("Moto do estoque")}
+              </button>
+            )}
             {onPickContact && (
               <button
                 type="button"

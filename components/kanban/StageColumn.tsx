@@ -172,7 +172,7 @@ export function StageColumn({
         coluna de etapa não vira painel. De `md` para cima volta o `w-80` de
         sempre, onde a graça é justamente ver várias etapas ao mesmo tempo.
       */
-      className="tcrm-coluna flex min-h-full w-[85vw] max-w-80 shrink-0 snap-center flex-col rounded-[1.5rem] border md:w-80"
+      className="tcrm-coluna flex min-h-full w-[85vw] max-w-72 shrink-0 snap-center flex-col rounded-[1.5rem] border md:w-72"
       style={corDaColuna}
       data-etapa-do-quadro={stage.id}
     >
