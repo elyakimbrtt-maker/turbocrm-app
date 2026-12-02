@@ -7,7 +7,7 @@
  * própria — troféu, valor e moldura dourada —, porque é o momento que a
  * equipe celebra junta.
  */
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useState } from "react";
 
@@ -71,8 +71,11 @@ function TextoComLinks({ texto }: { texto: string }) {
   });
 }
 
+/** "há 2 horas" até uma semana; depois disso, a data — "há 340 dias" não diz nada. */
 function quando(iso: string): string {
-  return formatDistanceToNow(new Date(iso), { addSuffix: true, locale: ptBR });
+  const data = new Date(iso);
+  if (Date.now() - data.getTime() > 7 * 86_400_000) return format(data, "d 'de' MMM", { locale: ptBR });
+  return formatDistanceToNow(data, { addSuffix: true, locale: ptBR });
 }
 
 function Rosto({ pessoa, tamanho = "h-10 w-10" }: { pessoa: PessoaDoFeed | null; tamanho?: string }) {

@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 /** Foto de capa; sem foto (ou se o portal recusar), um fundo na cor da marca com o emoji da seção. */
 function Capa({ noticia, emoji, className }: { noticia: Noticia; emoji: string; className: string }) {
   const [falhou, setFalhou] = useState(false);
+  const [carregada, setCarregada] = useState(false);
   if (!noticia.imagem || falhou) {
     return (
       <div className={cn("tcrm-capa-vazia flex items-center justify-center text-4xl", className)} aria-hidden>
@@ -31,7 +32,13 @@ function Capa({ noticia, emoji, className }: { noticia: Noticia; emoji: string; 
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"
+      // Foto que veio do cache pode terminar antes da hidratação: sem esta conferência ela ficaria invisível.
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth > 0) setCarregada(true);
+      }}
+      onLoad={() => setCarregada(true)}
       onError={() => setFalhou(true)}
+      data-carregada={carregada}
       className={cn("tcrm-capa-foto object-cover", className)}
     />
   );
@@ -53,7 +60,9 @@ function Manchete({ noticia, emoji }: { noticia: Noticia; emoji: string }) {
             {noticia.fonte}
           </span>
         )}
-        <p className="line-clamp-3 text-lg font-bold leading-snug text-white sm:text-xl">{noticia.titulo}</p>
+        <p className="line-clamp-3 max-w-[60ch] text-lg font-bold leading-snug tracking-[-0.02em] text-white sm:text-xl">
+          {noticia.titulo}
+        </p>
         <span className="mt-2 flex items-center gap-1 text-sm font-semibold text-white/90">
           {t("Ler matéria")} <ArrowSquareOut size={14} aria-hidden />
         </span>

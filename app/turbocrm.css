@@ -506,44 +506,84 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
   background-image: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%);
   border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
+/* Propriedades nomeadas (nunca `all`) e a curva forte da casa: o card responde já no primeiro quadro. */
 .tcrm-noticia {
-  transition: transform 160ms ease-out, box-shadow 160ms ease-out, border-color 160ms ease-out;
+  transition:
+    transform 200ms var(--ease-out-slow),
+    box-shadow 200ms var(--ease-out-slow),
+    border-color 150ms ease;
 }
-.tcrm-noticia:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.45);
+/* O toque também é ouvido: o card afunda um pouco ao ser pressionado. */
+.tcrm-noticia:active {
+  transform: scale(0.98);
+  transition-duration: 120ms;
 }
 .tcrm-noticia:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-.tcrm-card-noticia:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-}
+/* A foto entra por opacidade quando chega (preguiçosa), em vez de estourar na tela. */
 .tcrm-capa-foto {
-  transition: transform 400ms ease-out;
+  opacity: 0;
+  transition:
+    opacity 240ms var(--ease-out-slow),
+    transform 280ms var(--ease-out-slow);
 }
-.tcrm-noticia:hover .tcrm-capa-foto {
-  transform: scale(1.04);
+.tcrm-capa-foto[data-carregada="true"] {
+  opacity: 1;
+}
+/* Hover só com mouse: no celular o toque dispararia o hover e o card ficaria "levantado". */
+@media (hover: hover) and (pointer: fine) {
+  .tcrm-noticia:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.45);
+  }
+  .tcrm-noticia:active {
+    transform: translateY(-1px) scale(0.98);
+  }
+  .tcrm-card-noticia:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+  .tcrm-noticia:hover .tcrm-capa-foto {
+    transform: scale(1.03);
+  }
 }
 .tcrm-capa-vazia {
   background-image:
     radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%),
     linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent);
 }
-/* Véu escuro só embaixo: a foto aparece, e o título branco fica legível em qualquer foto. */
+/*
+ * Véu escuro só embaixo: a foto aparece, e o título branco fica legível em
+ * qualquer foto. Paradas ao longo de uma curva (não três retas), senão o
+ * degradê mostra a borda onde começa.
+ */
 .tcrm-veu-manchete {
-  background-image: linear-gradient(180deg, transparent 30%, rgb(0 0 0 / 0.55) 60%, rgb(0 0 0 / 0.85) 100%);
+  background-image: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0) 25%,
+    rgb(0 0 0 / 0.04) 35%,
+    rgb(0 0 0 / 0.14) 45%,
+    rgb(0 0 0 / 0.3) 55%,
+    rgb(0 0 0 / 0.5) 66%,
+    rgb(0 0 0 / 0.68) 78%,
+    rgb(0 0 0 / 0.82) 90%,
+    rgb(0 0 0 / 0.88) 100%
+  );
 }
 .tcrm-dica-noticia {
   background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
+/* Menos movimento não é zero: some o deslocamento, fica a foto entrando por opacidade. */
 @media (prefers-reduced-motion: reduce) {
-  .tcrm-noticia,
+  .tcrm-noticia {
+    transition: box-shadow 150ms ease, border-color 150ms ease;
+  }
   .tcrm-capa-foto {
-    transition: none;
+    transition: opacity 200ms ease;
   }
   .tcrm-noticia:hover,
+  .tcrm-noticia:active,
   .tcrm-noticia:hover .tcrm-capa-foto {
     transform: none;
   }
