@@ -501,6 +501,54 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
   box-shadow: 0 6px 18px -6px rgb(245 165 36 / 0.8);
 }
 
+/* O post do robô de notícias: uma capa de jornal com cards clicáveis. */
+.tcrm-faixa-jornal {
+  background-image: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+.tcrm-noticia {
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out, border-color 160ms ease-out;
+}
+.tcrm-noticia:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.45);
+}
+.tcrm-noticia:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.tcrm-card-noticia:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.tcrm-capa-foto {
+  transition: transform 400ms ease-out;
+}
+.tcrm-noticia:hover .tcrm-capa-foto {
+  transform: scale(1.04);
+}
+.tcrm-capa-vazia {
+  background-image:
+    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent);
+}
+/* Véu escuro só embaixo: a foto aparece, e o título branco fica legível em qualquer foto. */
+.tcrm-veu-manchete {
+  background-image: linear-gradient(180deg, transparent 30%, rgb(0 0 0 / 0.55) 60%, rgb(0 0 0 / 0.85) 100%);
+}
+.tcrm-dica-noticia {
+  background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcrm-noticia,
+  .tcrm-capa-foto {
+    transition: none;
+  }
+  .tcrm-noticia:hover,
+  .tcrm-noticia:hover .tcrm-capa-foto {
+    transform: none;
+  }
+}
+
 /* Ranking: o palco do pódio na cor da marca, como a referência em azul. */
 .tcrm-icone-ranking {
   color: #3b2400;

@@ -19300,6 +19300,18 @@ export const DICIONARIO: Traducoes = {
   "Setor inexistente nesta organização.": {
     es: "El sector no existe en esta organización.",
   },
+  // TurboCRM: o robô de notícias do feed da página Início.
+  "Robô de notícias": { es: "Robot de noticias" },
+  "Ler matéria": { es: "Leer la nota" },
+  Ler: { es: "Leer" },
+  "Suas manchetes de hoje": { es: "Tus titulares de hoy" },
+  "leia no café e chegue pronto para o dia": { es: "léelos con el café y llega listo para el día" },
+  "Puxe assunto com o cliente: lançamento, preço novo e ranking de vendas abrem conversa.": {
+    es: "Abre conversación con el cliente: lanzamientos, precios nuevos y ranking de ventas dan tema.",
+  },
+  "Na objeção da taxa: com a Selic alta, todo crédito do país fica caro — não é a loja. Mostre a notícia ao cliente.": {
+    es: "Ante la objeción de la tasa: con la Selic alta, todo el crédito del país es caro — no es la tienda. Muestra la noticia al cliente.",
+  },
 };
 
 /**
