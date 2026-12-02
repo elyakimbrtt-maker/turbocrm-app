@@ -439,3 +439,22 @@ describe("campo de escopo contato não entra na régua do negócio (issue #2791)
     ).toEqual(["concorrente"]);
   });
 });
+
+describe("TurboCRM: valor da venda ao ganhar (won_value_required)", () => {
+  const settings = { won_value_required: true };
+  const ganho = { desfecho: "won" as const };
+
+  it("cobra o valor quando o lead não tem e a escrita não traz", () => {
+    const v = validaCamposExigidos({ lead: { value_cents: null }, settingsDoFunil: settings, destino: ganho });
+    expect(v.faltando).toEqual([{ chave: "value_cents", rotulo: "Valor da venda", tipo: "currency" }]);
+  });
+
+  it("passa com o valor proposto ou já gravado, e não vale fora do ganho nem sem a chave", () => {
+    expect(
+      validaCamposExigidos({ lead: {}, settingsDoFunil: settings, destino: ganho, valorProposto: 1890000 }).faltando,
+    ).toEqual([]);
+    expect(validaCamposExigidos({ lead: { value_cents: 500 }, settingsDoFunil: settings, destino: ganho }).faltando).toEqual([]);
+    expect(validaCamposExigidos({ lead: {}, settingsDoFunil: settings, destino: { desfecho: "lost" } }).faltando).toEqual([]);
+    expect(validaCamposExigidos({ lead: {}, settingsDoFunil: {}, destino: ganho }).faltando).toEqual([]);
+  });
+});

@@ -40,6 +40,8 @@ export const moveLeadSchema = z.object({
    * branco é tratado lá como ausente.
    */
   won_reason: z.string().max(500).optional(),
+  /** TurboCRM: o valor da venda (centavos), coletado ao ganhar — mesma escrita. */
+  value_cents: z.number().int().positive().optional(),
   /**
    * Os campos que o diálogo de "campos obrigatórios" coletou (issue #1536).
    *

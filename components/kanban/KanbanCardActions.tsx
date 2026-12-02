@@ -31,6 +31,7 @@ import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useAssignableAgents } from "@/hooks/kanban/useAssignableAgents";
 import { usePermission } from "@/hooks/auth/AuthProvider";
 import { LoseLeadDialog } from "./LoseLeadDialog";
+import { ValorDaVendaDialog } from "./ValorDaVendaDialog";
 import { MoveToOtherPipelineDialog } from "./MoveToOtherPipelineDialog";
 import { EditLeadDialog } from "./EditLeadDialog";
 import type { Lead } from "@/lib/types/leads";
@@ -46,9 +47,15 @@ interface KanbanCardActionsProps {
   onMoverPara?: (lead: Lead, stageId: string) => void;
 }
 
-export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: KanbanCardActionsProps) {
+export function KanbanCardActions({
+  lead,
+  pipelineId,
+  etapas,
+  onMoverPara,
+}: KanbanCardActionsProps) {
   const t = useT();
   const [loseOpen, setLoseOpen] = useState(false);
+  const [valorOpen, setValorOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -115,17 +122,14 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
             // Abaixo de `lg` a área de toque cresce 8px para cada lado (28 → 44px)
             // sem o card crescer: o respiro do card (10px em cima, 12px à
             // direita) é maior que a expansão, então o `overflow-hidden` não a corta.
-            className="relative h-7 w-7 shrink-0 max-lg:before:absolute max-lg:before:-inset-2 max-lg:before:content-[''] opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+            className="relative h-7 w-7 shrink-0 opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 max-lg:before:absolute max-lg:before:-inset-2 max-lg:before:content-[''] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
             onClick={(e) => e.stopPropagation()}
             aria-label={t("Ações do negócio")}
           >
             <DotsThree size={16} weight="bold" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem
             onSelect={() => {
               setEditOpen(true);
@@ -179,7 +183,9 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
           <DropdownMenuItem
             disabled={winMutation.isPending}
             onSelect={() => {
-              winMutation.mutate({ leadId: lead.id });
+              // TurboCRM: a venda sai com o valor — sem ele, o relatório do mês fica vazio.
+              if ((lead.value_cents ?? 0) > 0) winMutation.mutate({ leadId: lead.id });
+              else setValorOpen(true);
             }}
           >
             {t("Marcar como ganho")}
@@ -258,8 +264,9 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
               {propostaEnviada && (
                 <>
                   {" "}
-                  {t("O negócio some; a proposta")} {String(propostaEnviada.numero).padStart(4, "0")}/
-                  {propostaEnviada.ano} {t("continua em Propostas")}.
+                  {t("O negócio some; a proposta")}{" "}
+                  {String(propostaEnviada.numero).padStart(4, "0")}/{propostaEnviada.ano}{" "}
+                  {t("continua em Propostas")}.
                 </>
               )}
             </AlertDialogDescription>
@@ -290,6 +297,20 @@ export function KanbanCardActions({ lead, pipelineId, etapas, onMoverPara }: Kan
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* Montado só aberto: o quadro tem um destes por card. */}
+      {valorOpen && (
+        <ValorDaVendaDialog
+          open={valorOpen}
+          onOpenChange={setValorOpen}
+          isPending={winMutation.isPending}
+          onConfirmar={(valueCents) => {
+            winMutation.mutate(
+              { leadId: lead.id, valueCents },
+              { onSuccess: () => setValorOpen(false) },
+            );
+          }}
+        />
+      )}
       <LoseLeadDialog
         open={loseOpen}
         onOpenChange={setLoseOpen}

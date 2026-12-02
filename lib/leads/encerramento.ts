@@ -52,6 +52,8 @@ export interface EncerraDemandaInput {
    * exigido quando `settings.won_reason_required` está ligado.
    */
   motivo?: string | null;
+  /** TurboCRM: o valor da venda (centavos) que o ganho traz — mesma escrita. */
+  valorCents?: number | null;
   /**
    * A razão da linha na timeline, quando o desfecho padrão ("Ganho" /
    * "Perdido — <motivo>") diria algo FALSO a quem lê. Hoje só a troca de funil a
@@ -209,6 +211,7 @@ export async function encerraDemanda(
     ),
     destino: { stageId: stage.id, desfecho: input.desfecho },
     motivoDeGanho: input.desfecho === "won" ? input.motivo ?? null : null,
+    valorProposto: input.desfecho === "won" ? input.valorCents ?? null : null,
   });
   if (vereditoDeCampos.faltando.length > 0) {
     const recusa = recusaDeCamposObrigatorios(
@@ -257,6 +260,9 @@ export async function encerraDemanda(
   // decidida acima, nunca do banco).
   if (input.desfecho === "won" && input.motivo?.trim()) {
     patch.won_reason = input.motivo.trim();
+  }
+  if (input.desfecho === "won" && input.valorCents && input.valorCents > 0) {
+    patch.value_cents = Math.round(input.valorCents);
   }
 
   const { error: updErr } = await supabase

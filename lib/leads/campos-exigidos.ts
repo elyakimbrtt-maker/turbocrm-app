@@ -150,6 +150,12 @@ interface EntradaDeCampos {
    * existir.
    */
   semAnexosAinda?: boolean;
+  /**
+   * TurboCRM: o VALOR DA VENDA que esta escrita traz (em centavos). Coluna
+   * própria (`crm_leads.value_cents`), como o motivo de ganho — não mora em
+   * `custom_fields`. Só é cobrado com `settings.won_value_required`.
+   */
+  valorProposto?: number | null;
 }
 
 /** `undefined`/`null`/branco/array vazio são ausência; `false` e `0` são resposta. */
@@ -307,8 +313,22 @@ export function validaCamposExigidos(entrada: EntradaDeCampos): VereditoDeCampos
     faltando.push({ chave: "won_reason", rotulo: "Motivo do ganho" });
   }
 
+  // TurboCRM: o VALOR DA VENDA. Opt-in por funil (`won_value_required`): sem
+  // ele, o relatório do mês sai com a quantidade de vendas e nenhum valor.
+  if (
+    entrada.destino.desfecho === "won" &&
+    settings.won_value_required === true &&
+    !(Number(entrada.valorProposto ?? 0) > 0) &&
+    !(Number(entrada.lead.value_cents ?? 0) > 0)
+  ) {
+    faltando.push({ chave: CHAVE_DO_VALOR_DA_VENDA, rotulo: "Valor da venda", tipo: "currency" });
+  }
+
   return { faltando };
 }
+
+/** `value_cents` NÃO é campo do funil: viaja como parâmetro próprio do ganho. */
+export const CHAVE_DO_VALOR_DA_VENDA = "value_cents";
 
 /**
  * A recusa pronta, no idioma pedido — o texto que todas as rotas devolvem.
@@ -322,7 +342,11 @@ export function recusaDeCamposObrigatorios(
   // Só o rótulo nativo tem tradução; o de campo personalizado é texto do funil.
   const nomes = faltando
     .map((c) =>
-      c.chave === "won_reason" ? traduzir("Motivo do ganho", idioma ?? IDIOMA_PADRAO) : c.rotulo,
+      c.chave === "won_reason"
+        ? traduzir("Motivo do ganho", idioma ?? IDIOMA_PADRAO)
+        : c.chave === CHAVE_DO_VALOR_DA_VENDA
+          ? traduzir("Valor da venda", idioma ?? IDIOMA_PADRAO)
+          : c.rotulo,
     )
     .join(", ");
   return {

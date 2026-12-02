@@ -168,6 +168,7 @@ export async function POST(
           desfecho: stage.is_won ? "won" : stage.is_lost ? "lost" : null,
         },
         motivoDeGanho: input.won_reason ?? null,
+        valorProposto: input.value_cents ?? null,
         customFieldsPropostos: input.custom_fields ?? null,
       });
   if (vereditoDeCampos.faltando.length > 0) {
@@ -222,6 +223,7 @@ export async function POST(
       ...(stage.is_won && input.won_reason?.trim()
         ? { won_reason: input.won_reason.trim() }
         : {}),
+      ...(stage.is_won && input.value_cents ? { value_cents: input.value_cents } : {}),
       // O merge é AQUI, nunca num PATCH anterior: ver `custom_fields` em
       // `moveLeadSchema` — dois writes teriam janela e uma segunda OCC.
       ...(input.custom_fields

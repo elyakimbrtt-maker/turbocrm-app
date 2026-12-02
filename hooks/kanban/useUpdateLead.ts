@@ -39,6 +39,8 @@ function gravaLeadNoQuadro(
 
 interface WinArgs {
   leadId: string;
+  /** TurboCRM: o valor da venda (centavos), na mesma escrita do ganho. */
+  valueCents?: number;
 }
 interface LoseArgs {
   leadId: string;
@@ -49,9 +51,12 @@ export function useWinLead(pipelineId: string) {
   const qc = useQueryClient();
   const queryKey = ["board", pipelineId] as const;
   return useMutation({
-    mutationFn: async ({ leadId }: WinArgs) => {
+    mutationFn: async ({ leadId, valueCents }: WinArgs) => {
       marcarEcoLocal(leadId);
-      return apiClient.post<{ data: Lead }>(`/api/v1/leads/${leadId}/win`, {});
+      return apiClient.post<{ data: Lead }>(
+        `/api/v1/leads/${leadId}/win`,
+        valueCents ? { value_cents: valueCents } : {},
+      );
     },
     onSuccess: (res, { leadId }) => {
       gravaLeadNoQuadro(qc, queryKey, leadId, res?.data);
