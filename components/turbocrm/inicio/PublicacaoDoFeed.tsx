@@ -43,11 +43,31 @@ import {
   Trash,
   Trophy,
 } from "@/lib/ui/icons";
+import { MARCA_DO_ROBO } from "@/lib/turbocrm/noticias";
 import { cn } from "@/lib/utils";
 
 function iniciais(nome: string): string {
   const p = nome.trim().split(/\s+/);
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? (p.at(-1)?.[0] ?? "") : "")).toUpperCase() || "?";
+}
+
+/** Links do texto viram clicáveis; o do robô de notícias mostra "Ler a matéria" no lugar da URL longa. */
+function TextoComLinks({ texto }: { texto: string }) {
+  return texto.split(/(https:\/\/\S+)/g).map((parte, i) => {
+    if (i % 2 === 0) return parte;
+    let rotulo = parte;
+    try {
+      const host = new URL(parte).hostname;
+      rotulo = host === "news.google.com" ? "Ler a matéria ↗" : host;
+    } catch {
+      return parte;
+    }
+    return (
+      <a key={i} href={parte} target="_blank" rel="noopener noreferrer" className="font-medium text-accent hover:underline">
+        {rotulo}
+      </a>
+    );
+  });
 }
 
 function quando(iso: string): string {
@@ -198,7 +218,8 @@ export function PublicacaoDoFeed({ post, indice }: { post: PostDoFeed; indice: n
   const gestor = org ? ROLE_RANK[org.role as Role] >= ROLE_RANK.manager : false;
   const podeApagar = post.meu || gestor;
   const venda = post.kind === "venda";
-  const nome = post.autor?.nome ?? t("Alguém da equipe");
+  const robo = !post.autor && post.body.startsWith(MARCA_DO_ROBO);
+  const nome = post.autor?.nome ?? (robo ? t("Robô de notícias") : t("Alguém da equipe"));
 
   return (
     <article
@@ -267,7 +288,7 @@ export function PublicacaoDoFeed({ post, indice }: { post: PostDoFeed; indice: n
           ) : null}
         </div>
       ) : (
-        post.body && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{post.body}</p>
+        post.body && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed"><TextoComLinks texto={post.body} /></p>
       )}
 
       <Anexos anexos={post.anexos} />

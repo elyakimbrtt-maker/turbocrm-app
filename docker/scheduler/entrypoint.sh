@@ -83,6 +83,10 @@ CRONS="
 # O TOKEN DO INSTAGRAM DIRETO (migration 9905). Diário: o token vale 60 dias e a
 # rodada renova quem vence nos próximos 20 — sobra folga para várias tentativas.
 17 6 * * *|60|api/v1/cron/instagram-token-refresh
+# O ROBÔ DE NOTÍCIAS do feed (motos e juros). 11h UTC = 8h em Belém; repetir no
+# mesmo dia não publica de novo. Na VPS o agendador oficial não tem a rota, e
+# quem chama é o cron do host (docs/turbocrm/noticias-do-dia.sh).
+0 11 * * *|120|api/v1/cron/noticias-do-dia
 * * * * *|90|api/v1/cron/agenda-google-sync
 # A IDA. Cadência mais curta que a volta de propósito: quem marcou pela tela
 # espera ver o compromisso no celular dele em minutos, e a ida é barata (só
