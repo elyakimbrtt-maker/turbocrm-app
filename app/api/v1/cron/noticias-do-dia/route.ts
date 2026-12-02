@@ -54,6 +54,8 @@ async function executar(req: NextRequest): Promise<Response> {
       .select("id", { count: "exact", head: true })
       .eq("organization_id", org.id)
       .is("author_user_id", null)
+      // Post apagado pela tela não conta: o gestor apaga e o robô pode publicar de novo.
+      .is("deleted_at", null)
       .like("body", `${MARCA_DO_ROBO}%`)
       .gte("created_at", inicioDoDia(fuso, agora));
     if ((count ?? 0) > 0) continue;
