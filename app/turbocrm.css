@@ -501,91 +501,91 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
   box-shadow: 0 6px 18px -6px rgb(245 165 36 / 0.8);
 }
 
-/* O post do robô de notícias: uma capa de jornal com cards clicáveis. */
-.tcrm-faixa-jornal {
-  background-image: linear-gradient(110deg, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+/* O post do robô de notícias: um carrossel, uma notícia por vez. */
+.tcrm-carrossel-trilho {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
-/* Propriedades nomeadas (nunca `all`) e a curva forte da casa: o card responde já no primeiro quadro. */
-.tcrm-noticia {
+.tcrm-carrossel-trilho::-webkit-scrollbar {
+  display: none;
+}
+/* O relógio: 10 s por notícia. Movimento constante, então linear. */
+.tcrm-barra-tempo {
+  transform-origin: left;
+  animation: tcrm-tempo-da-noticia 10s linear forwards;
+}
+@keyframes tcrm-tempo-da-noticia {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* Quem está usando o carrossel não perde a notícia: foco dentro para o relógio. */
+.tcrm-carrossel:focus-within .tcrm-barra-tempo {
+  animation-play-state: paused;
+}
+/* O botão flutua sobre a foto: vidro escuro, legível em qualquer imagem. */
+.tcrm-ver-noticia {
+  background-color: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition:
-    transform 200ms var(--ease-out-slow),
-    box-shadow 200ms var(--ease-out-slow),
-    border-color 150ms ease;
+    transform 160ms var(--ease-out-slow),
+    background-color 150ms ease;
 }
-/* O toque também é ouvido: o card afunda um pouco ao ser pressionado. */
-.tcrm-noticia:active {
-  transform: scale(0.98);
-  transition-duration: 120ms;
+.tcrm-ver-noticia:active {
+  transform: scale(0.97);
 }
-.tcrm-noticia:focus-visible {
+.tcrm-ver-noticia:focus-visible,
+.tcrm-ponto-carrossel:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+.tcrm-ponto-carrossel {
+  color: var(--color-text-muted);
+  opacity: 0.45;
+  transition:
+    opacity 150ms ease,
+    transform 160ms var(--ease-out-slow);
+}
+.tcrm-ponto-carrossel[aria-current="true"] {
+  color: var(--color-accent);
+  opacity: 1;
+  transform: scale(1.35);
 }
 /* A foto entra por opacidade quando chega (preguiçosa), em vez de estourar na tela. */
 .tcrm-capa-foto {
   opacity: 0;
-  transition:
-    opacity 240ms var(--ease-out-slow),
-    transform 280ms var(--ease-out-slow);
+  transition: opacity 240ms var(--ease-out-slow);
 }
 .tcrm-capa-foto[data-carregada="true"] {
   opacity: 1;
-}
-/* Hover só com mouse: no celular o toque dispararia o hover e o card ficaria "levantado". */
-@media (hover: hover) and (pointer: fine) {
-  .tcrm-noticia:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.45);
-  }
-  .tcrm-noticia:active {
-    transform: translateY(-1px) scale(0.98);
-  }
-  .tcrm-card-noticia:hover {
-    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-  }
-  .tcrm-noticia:hover .tcrm-capa-foto {
-    transform: scale(1.03);
-  }
 }
 .tcrm-capa-vazia {
   background-image:
     radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%),
     linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent);
 }
-/*
- * Véu escuro só embaixo: a foto aparece, e o título branco fica legível em
- * qualquer foto. Paradas ao longo de uma curva (não três retas), senão o
- * degradê mostra a borda onde começa.
- */
-.tcrm-veu-manchete {
-  background-image: linear-gradient(
-    180deg,
-    rgb(0 0 0 / 0) 25%,
-    rgb(0 0 0 / 0.04) 35%,
-    rgb(0 0 0 / 0.14) 45%,
-    rgb(0 0 0 / 0.3) 55%,
-    rgb(0 0 0 / 0.5) 66%,
-    rgb(0 0 0 / 0.68) 78%,
-    rgb(0 0 0 / 0.82) 90%,
-    rgb(0 0 0 / 0.88) 100%
-  );
+/* Hover só com mouse: no celular o toque deixaria o carrossel parado para sempre. */
+@media (hover: hover) and (pointer: fine) {
+  .tcrm-carrossel:hover .tcrm-barra-tempo {
+    animation-play-state: paused;
+  }
+  .tcrm-ver-noticia:hover {
+    background-color: rgb(0 0 0 / 0.72);
+  }
 }
-.tcrm-dica-noticia {
-  background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
-}
-/* Menos movimento não é zero: some o deslocamento, fica a foto entrando por opacidade. */
+/* Menos movimento: o carrossel não anda sozinho; as bolinhas e o arrastar seguem. */
 @media (prefers-reduced-motion: reduce) {
-  .tcrm-noticia {
-    transition: box-shadow 150ms ease, border-color 150ms ease;
+  .tcrm-barra-tempo {
+    display: none;
   }
-  .tcrm-capa-foto {
-    transition: opacity 200ms ease;
-  }
-  .tcrm-noticia:hover,
-  .tcrm-noticia:active,
-  .tcrm-noticia:hover .tcrm-capa-foto {
-    transform: none;
+  .tcrm-ponto-carrossel,
+  .tcrm-ver-noticia {
+    transition: opacity 150ms ease;
   }
 }
 

@@ -293,7 +293,7 @@ export function PublicacaoDoFeed({ post, indice }: { post: PostDoFeed; indice: n
           ) : null}
         </div>
       ) : noticias && noticias.length > 0 ? (
-        <NoticiasDoDia secoes={noticias} data={post.created_at} />
+        <NoticiasDoDia secoes={noticias} />
       ) : (
         post.body && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed"><TextoComLinks texto={post.body} /></p>
       )}
