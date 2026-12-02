@@ -10,6 +10,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { autorizaCron } from "@/lib/auth/cron-auth";
+import { idsDeOrgsParadas } from "@/lib/organizacao/operante";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FUSO_PADRAO, fusoValido } from "@/lib/tempo/fusos";
 import { MARCA_DO_ROBO, montarPostDoDia } from "@/lib/turbocrm/noticias";
@@ -41,13 +42,16 @@ async function executar(req: NextRequest): Promise<Response> {
     return NextResponse.json({ error: { code: "unauthenticated", message: "cron secret inválido" } }, { status: 401 });
   }
   const admin = createAdminClient();
-  const { data: orgs, error } = await admin.from("organizations").select("id, timezone").is("suspended_at", null);
+  const { data: orgs, error } = await admin.from("organizations").select("id, timezone");
   if (error) return NextResponse.json({ error: { code: "db", message: error.message } }, { status: 500 });
+  // Organização parada (suspensa, redigida, arquivada) não recebe post.
+  const paradas = new Set(await idsDeOrgsParadas(admin));
 
   const agora = new Date();
   let texto: string | null | undefined;
   let publicadas = 0;
   for (const org of orgs ?? []) {
+    if (paradas.has(org.id)) continue;
     const fuso = org.timezone && fusoValido(org.timezone) ? org.timezone : FUSO_PADRAO;
     const { count } = await admin
       .from("turbocrm_feed_posts")
