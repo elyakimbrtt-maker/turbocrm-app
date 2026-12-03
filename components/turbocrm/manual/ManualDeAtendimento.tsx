@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * O manual de atendimento da loja: um índice à esquerda e as seções em cards.
+ * O manual de atendimento da loja: um índice em botões no topo e as seções em cards.
  * O texto vem do banco (`turbocrm_manual_secoes`) em pt-BR; só a moldura passa
  * pelo dicionário. As falas sugeridas têm botão de copiar, para o consultor
  * colar direto no WhatsApp.
@@ -96,17 +96,17 @@ export function ManualDeAtendimento({ secoes }: { secoes: SecaoDoManual[] }) {
     );
   }
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[15rem_1fr]">
-      <nav aria-label={t("Seções do manual")} className="lg:sticky lg:top-4 lg:self-start">
-        <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-0.5 lg:overflow-visible">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <nav aria-label={t("Seções do manual")}>
+        <ol className="flex flex-wrap gap-2">
           {secoes.map((s, i) => (
-            <li key={s.slug} className="shrink-0">
+            <li key={s.slug}>
               <a
                 href={`#${s.slug}`}
-                className="flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm text-text-muted transition-colors hover:bg-accent/10 hover:text-text lg:rounded-lg lg:border-0"
+                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm text-text-muted transition-colors hover:bg-accent/10 hover:text-text active:scale-[0.97]"
               >
-                <span className="w-5 text-xs tabular-nums opacity-60">{i + 1}</span>
-                <span className="truncate">{s.titulo}</span>
+                <span className="text-xs tabular-nums opacity-60">{i + 1}</span>
+                <span>{s.titulo}</span>
                 {s.so_gestor ? <Lock size={12} aria-hidden className="shrink-0 opacity-60" /> : null}
               </a>
             </li>
