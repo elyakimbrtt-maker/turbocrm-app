@@ -42,10 +42,13 @@ export function ConversaSlot({
   conversa,
   contactId,
   phone,
+  onAbrirChat,
 }: {
   conversa: Lead["conversa"];
   contactId?: string | null;
   phone?: string | null;
+  /** TurboCRM: com isto, a pílula abre o chat flutuante em vez de ir ao Inbox. */
+  onAbrirChat?: () => void;
 }) {
   const t = useT();
   if (conversa === undefined) return null;
@@ -67,7 +70,13 @@ export function ConversaSlot({
       // O card inteiro é arrastável e clicável (abre o dossiê). Sem parar a
       // propagação, o clique no atalho também abriria o dossiê por baixo — dois
       // destinos para um gesto.
-      onClick={(e: MouseEvent) => e.stopPropagation()}
+      onClick={(e: MouseEvent) => {
+        e.stopPropagation();
+        if (onAbrirChat) {
+          e.preventDefault();
+          onAbrirChat();
+        }
+      }}
       onPointerDown={(e: MouseEvent) => e.stopPropagation()}
       // TurboCRM: mesmo botão em pílula do "Abrir conversa" — quem bate o olho
       // reconhece a porta para o WhatsApp nos dois estados do card.
@@ -75,7 +84,7 @@ export function ConversaSlot({
         "tcrm-acao-conversa group/conversa mt-2 flex h-10 items-center gap-2.5 rounded-full border pl-1 pr-3 text-[12px]",
         temNaoLidas && "tcrm-acao-conversa-nova",
       )}
-      title={t("Abrir esta conversa no Inbox")}
+      title={onAbrirChat ? t("Abrir chat") : t("Abrir esta conversa no Inbox")}
     >
       <span className="tcrm-acao-conversa-icone flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
         <WhatsappLogo size={18} weight="fill" aria-hidden />

@@ -5,7 +5,7 @@ import { useT } from "@/hooks/i18n/useT";
 import { ArrowRight, ChatCircle } from "@/lib/ui/icons";
 import type { Contact } from "@/lib/types/contacts";
 import { AbrirConversaDoLead, temAlvoParaAbrir } from "./AbrirConversaDoLead";
-import { ChatNaGaveta } from "./ChatNaGaveta";
+import { ChatFlutuante } from "./ChatFlutuante";
 
 /**
  * A porta para a conversa, dentro do dossiê.
@@ -62,8 +62,8 @@ export function ConversaNoDossie({
 
   const preview = conversa.preview?.trim();
 
-  // TurboCRM: a conversa abre numa gaveta por cima do dossiê (à moda do Bitrix),
-  // sem sair do quadro; o Inbox fica a um clique, no topo da gaveta.
+  // TurboCRM: a conversa abre numa janela flutuante por cima do dossiê, sem
+  // sair do quadro; o Inbox fica a um clique, no topo da janela.
   return (
     <>
     <button
@@ -98,7 +98,7 @@ export function ConversaNoDossie({
         aria-hidden
       />
     </button>
-    <ChatNaGaveta conversationId={conversa.id} open={chatAberto} onOpenChange={setChatAberto} />
+    <ChatFlutuante conversationId={conversa.id} open={chatAberto} onOpenChange={setChatAberto} />
     </>
   );
 }

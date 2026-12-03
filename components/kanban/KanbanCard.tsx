@@ -1,6 +1,6 @@
 "use client";
 import { Draggable } from "@hello-pangea/dnd";
-import type { MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
 import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
@@ -13,6 +13,8 @@ import { KanbanCardActions } from "./KanbanCardActions";
 import { NextActionSlot } from "./NextActionSlot";
 import { ReactivationSlot } from "./ReactivationSlot";
 import { ConversaSlot } from "./ConversaSlot";
+import { ChatFlutuante } from "./ChatFlutuante";
+import { ChatCircle, IdentificationCard } from "@/lib/ui/icons";
 import { ScoreSlot } from "./ScoreSlot";
 import { OwnerBadge } from "./OwnerBadge";
 import { ContatoNoCard } from "./ContatoNoCard";
@@ -178,6 +180,10 @@ export function KanbanCard({
     onOpen?.(card.id);
   };
   const handleClick = (e: MouseEvent<HTMLDivElement>) => decidirClique(e);
+  const [chatAberto, setChatAberto] = useState(false);
+  const conversaId = lead.conversa?.id ?? null;
+  // Os botões do card não podem abrir o dossiê (clique do card) nem começar arraste.
+  const parar = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
   return (
     <Draggable draggableId={card.id} index={index} isDragDisabled={somenteLeitura}>
@@ -414,6 +420,7 @@ export function KanbanCard({
                 conversa={lead.conversa}
                 contactId={lead.contact_id}
                 phone={lead.contact_phone}
+                onAbrirChat={conversaId ? () => setChatAberto(true) : undefined}
               />
 
               {/* Telefone, e-mail e links do contato — some por inteiro quando o
@@ -427,6 +434,47 @@ export function KanbanCard({
               dono/tempo. Some por inteiro quando o funil não declara campo de
               arquivo — quem não usa o recurso não vê card diferente. */}
           <ArquivosNoCard lead={lead} />
+
+          {/* TurboCRM — CHAT e DADOS: as duas portas do card, à vista, nos dois
+              modos. Chat abre a conversa numa janela flutuante sem sair do
+              quadro; Dados abre a gaveta do negócio (o mesmo do clique no card). */}
+          <div className="mt-2 flex gap-1.5" onPointerDown={parar} data-testid="card-portas">
+            {conversaId && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  parar(e);
+                  setChatAberto(true);
+                }}
+                className="flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border border-border text-[12px] text-text-muted transition-colors hover:border-primary/40 hover:text-text"
+              >
+                <ChatCircle size={14} aria-hidden />
+                {t("Chat")}
+                {(lead.conversa?.unread ?? 0) > 0 && (
+                  <span className="rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground tabular-nums">
+                    {lead.conversa?.unread}
+                  </span>
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                parar(e);
+                onOpen?.(card.id);
+              }}
+              className="flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border border-border text-[12px] text-text-muted transition-colors hover:border-primary/40 hover:text-text"
+            >
+              <IdentificationCard size={14} aria-hidden />
+              {t("Dados")}
+            </button>
+          </div>
+          {/* Montado só quando aberto: o quadro tem centenas de cards. */}
+          {conversaId && chatAberto && (
+            <span onClick={parar} onPointerDown={parar} onKeyDown={parar} className="contents">
+              <ChatFlutuante conversationId={conversaId} open={chatAberto} onOpenChange={setChatAberto} />
+            </span>
+          )}
 
           {/* ④ dono (+ selo de tarefas) · ⑤ tempo no estágio */}
           <div
