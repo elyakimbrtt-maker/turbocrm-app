@@ -28,6 +28,7 @@ import { ROLE_RANK, type Role } from "@/lib/auth/types";
 import { destinosDaInterface } from "@/lib/navigation/interface";
 import { sidebarGroups } from "@/lib/navigation/registry";
 import {
+  BookOpen,
   CalendarBlank,
   CaretDoubleLeft,
   CaretDoubleRight,
@@ -70,10 +71,13 @@ interface GrupoTurbo {
 /** A ordem e os nomes do Figma. Cada `href` é uma tela que já existe. */
 const GRUPOS_TURBO: GrupoTurbo[] = [
   {
-    // A página Início (feed + ranking) é de todos: vendedor e gestor.
+    // Início (feed + ranking) e o manual de atendimento são de todos: vendedor e gestor.
     id: "inicio",
     rotulo: "Equipe",
-    itens: [{ href: "/app/inicio", rotulo: "Início", icone: House, sempre: true }],
+    itens: [
+      { href: "/app/inicio", rotulo: "Início", icone: House, sempre: true },
+      { href: "/app/manual", rotulo: "Manual de atendimento", icone: BookOpen, sempre: true },
+    ],
   },
   {
     id: "atendimento",

@@ -19308,6 +19308,12 @@ export const DICIONARIO: Traducoes = {
   "Na objeção da taxa: com a Selic alta, todo crédito do país fica caro — não é a loja.": {
     es: "Ante la objeción de la tasa: con la Selic alta, todo el crédito del país es caro — no es la tienda.",
   },
+  "Manual de atendimento": { es: "Manual de atención" },
+  "Como a loja atende, o que o cliente pergunta e o que funciona — tirado das conversas reais.": { es: "Cómo atiende la tienda, qué pregunta el cliente y qué funciona — sacado de las conversaciones reales." },
+  "O manual ainda não foi preenchido.": { es: "El manual todavía no fue completado." },
+  "Seções do manual": { es: "Secciones del manual" },
+  "Só gestores veem": { es: "Solo lo ven los gestores" },
+  "Copiar fala": { es: "Copiar frase" },
 };
 
 /**
