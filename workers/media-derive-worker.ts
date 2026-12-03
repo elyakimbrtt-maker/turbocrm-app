@@ -46,6 +46,7 @@ import { motivoDaRecusaDeDestino } from "@/lib/automation/destinos-internos-auto
 import { DETALHE_TECNICO } from "@/lib/event-log/aviso-de-evento-morto";
 import { MENSAGEM_REDIGIDA } from "@/lib/lgpd/cascata";
 import { lerPessoalDaConversa } from "@/lib/contacts/contato-pessoal";
+import { podeLerComIa, TIPOS_QUE_PEDEM_LIBERACAO } from "@/lib/turbocrm/midia-sem-ia";
 import { avaliarPedidosFalados } from "@/workers/media-derive-worker.pedidos";
 
 export const MEDIA_DERIVE_CONSUMER_KEY = "media_derive_v1";
@@ -189,6 +190,18 @@ export async function deriveMessageMedia(row: EventRow): Promise<HandlerResult> 
   if (donoDaMidia.pessoal) return markSkipped("contato pessoal");
 
   if (!TIPOS_DERIVAVEIS.has(msg.type)) return { consumer_key, status: "skipped", detail: `type ${msg.type}` };
+  // TurboCRM: foto e documento do cliente só vão à IA com a liberação da organização (LGPD).
+  if (TIPOS_QUE_PEDEM_LIBERACAO.has(msg.type)) {
+    const { data: org, error: orgErr } = await admin
+      .from("organizations")
+      .select("settings")
+      .eq("id", msg.organization_id)
+      .maybeSingle();
+    if (orgErr) return { consumer_key, status: "error", detail: "org_settings_read_failed" };
+    if (!podeLerComIa(msg.type, (org as { settings?: unknown } | null)?.settings)) {
+      return markSkipped("turbocrm: leitura de foto e documento pela IA desligada");
+    }
+  }
   // Vídeo é opt-in (custo: ffmpeg + N chamadas de visão): só deriva se algum agente
   // publicado da org tem video_frames_enabled=true (flag da migration 0058).
   if (msg.type === "video") {
