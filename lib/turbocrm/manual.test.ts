@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cartasDoCorpo, iconeETitulo, nivel, partesComNegrito } from "./manual";
+import { cartasDoCorpo, iconeETitulo, partesComNegrito } from "./manual";
 
 describe("cartasDoCorpo", () => {
   it("cada ## abre uma carta, com verso de parágrafo, lista, fala e cuidado", () => {
@@ -44,20 +44,11 @@ describe("cartasDoCorpo", () => {
   });
 });
 
-describe("iconeETitulo, nivel e negrito", () => {
+describe("iconeETitulo e negrito", () => {
   it("separa o emoji do título", () => {
     expect(iconeETitulo("🏆 Quem vende mais")).toEqual(["🏆", "Quem vende mais"]);
     expect(iconeETitulo("⚠️ Onde perdemos")).toEqual(["⚠️", "Onde perdemos"]);
     expect(iconeETitulo("Sem emoji")).toEqual([null, "Sem emoji"]);
-  });
-
-  it("nível sobe com a fração dominada", () => {
-    expect(nivel(0, 10)).toBe("Novato");
-    expect(nivel(3, 10)).toBe("Aprendiz");
-    expect(nivel(6, 10)).toBe("Consultor");
-    expect(nivel(9, 10)).toBe("Pro");
-    expect(nivel(10, 10)).toBe("Lenda");
-    expect(nivel(0, 0)).toBe("Novato");
   });
 
   it("negrito alterna nas partes ímpares", () => {

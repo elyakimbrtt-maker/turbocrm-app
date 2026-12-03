@@ -32,7 +32,7 @@ export default async function WorkshopPage() {
       <div className="mx-auto w-full max-w-6xl">
         <CabecalhoDaPagina
           titulo="Workshop"
-          descricao="Cartas rápidas sobre como a Moto Line vende, tiradas das conversas reais. Abra um baralho, vire a carta e suba de nível."
+          descricao="Cartas rápidas sobre como a Moto Line vende, tiradas das conversas reais. Abra um baralho, vire a carta e marque o que você já domina."
           secao="Equipe"
         />
       </div>

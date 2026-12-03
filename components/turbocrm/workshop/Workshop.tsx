@@ -3,8 +3,8 @@
 /**
  * O Workshop do TurboCRM: baralhos de flashcards sobre como a loja vende.
  * A pessoa abre um baralho, vira a carta, e marca "Dominei" ou "Ainda não".
- * O progresso (XP, nível, baralhos completos) fica no navegador, por pessoa e
- * empresa — é um jogo de estudo, não um registro da loja.
+ * O progresso (cartas dominadas, baralhos completos) fica no navegador, por
+ * pessoa e empresa — é estudo, não um registro da loja.
  *
  * shortcut: progresso em localStorage, então não segue a pessoa para outro
  * aparelho nem aparece para o gestor; vira tabela quando o gestor quiser ver.
@@ -17,7 +17,6 @@ import {
   cartasDoCorpo,
   chaveDaCarta,
   iconeETitulo,
-  nivel,
   partesComNegrito,
   type Bloco,
   type Carta,
@@ -25,11 +24,10 @@ import {
 } from "@/lib/turbocrm/manual";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Copy, Lock, Warning, X } from "@/lib/ui/icons";
 
-const XP_POR_CARTA = 10;
-
 interface Baralho {
   secao: SecaoDoManual;
-  icone: string | null;
+  /** "01", "02"… — a posição do baralho no Workshop, como capítulo de manual. */
+  numero: string;
   nome: string;
   cartas: Carta[];
 }
@@ -83,7 +81,7 @@ function Fala({ texto }: { texto: string }) {
   const t = useT();
   const [copiada, setCopiada] = useState(false);
   return (
-    <div className="relative rounded-2xl rounded-tl-sm border border-accent/25 bg-accent/10 py-2.5 pr-11 pl-3.5 text-left text-sm leading-relaxed whitespace-pre-line">
+    <div className="relative rounded-xl rounded-tl-sm border border-border bg-surface-elevated py-2.5 pr-11 pl-3.5 text-left text-sm leading-relaxed whitespace-pre-line">
       <Texto texto={texto} />
       <button
         type="button"
@@ -95,7 +93,7 @@ function Fala({ texto }: { texto: string }) {
             setTimeout(() => setCopiada(false), 1500);
           });
         }}
-        className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-accent/15 hover:text-text active:scale-95"
+        className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-text/5 hover:text-text active:scale-95"
       >
         {copiada ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
       </button>
@@ -113,7 +111,7 @@ function BlocoDoVerso({ bloco }: { bloco: Bloco }) {
       );
     case "lista":
       return (
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-left text-[0.95rem] leading-relaxed marker:text-accent">
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-left text-[0.95rem] leading-relaxed marker:text-text-muted">
           {bloco.itens.map((item, i) => (
             <li key={i}>
               <Texto texto={item} />
@@ -125,8 +123,8 @@ function BlocoDoVerso({ bloco }: { bloco: Bloco }) {
       return <Fala texto={bloco.texto} />;
     case "cuidado":
       return (
-        <div className="flex gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-left text-sm leading-relaxed">
-          <Warning size={17} aria-hidden className="mt-0.5 shrink-0 text-amber-500" />
+        <div className="flex gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-left text-sm leading-relaxed">
+          <Warning size={16} aria-hidden className="mt-0.5 shrink-0 text-amber-500" />
           <span>
             <Texto texto={bloco.texto} />
           </span>
@@ -226,17 +224,17 @@ function MesaDoBaralho({
     >
       <div className="tcrm-mesa-painel flex w-full max-w-md flex-col gap-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 text-white">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="text-2xl" aria-hidden>
-              {baralho.icone ?? "📘"}
+          <div className="flex min-w-0 items-baseline gap-3">
+            <span className="font-mono text-sm text-white/50 tabular-nums" aria-hidden>
+              {baralho.numero}
             </span>
-            <span className="truncate font-semibold">{baralho.nome}</span>
+            <span className="truncate font-medium">{baralho.nome}</span>
           </div>
           <button
             type="button"
             aria-label={t("Fechar")}
             onClick={fechar}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-white/15 active:scale-95"
           >
             <X size={18} aria-hidden />
           </button>
@@ -255,32 +253,28 @@ function MesaDoBaralho({
         </div>
 
         {fim ? (
-          <div className="tcrm-fim-do-baralho flex flex-col items-center gap-3 rounded-3xl border border-border bg-surface px-6 py-10 text-center">
-            <span className="text-6xl" aria-hidden>
-              {feitas === cartas.length ? "🏆" : "🎯"}
-            </span>
-            <h2 className="text-2xl font-bold tracking-[-0.02em]">
-              {feitas === cartas.length ? t("Baralho completo!") : t("Fim do baralho")}
+          <div className="tcrm-fim-do-baralho flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-6 py-12 text-center">
+            <h2 className="text-xl font-medium">
+              {feitas === cartas.length ? t("Baralho completo") : t("Fim do baralho")}
             </h2>
-            <p className="text-text-muted">
-              <span className="font-semibold text-text tabular-nums">
+            <p className="text-sm text-text-muted">
+              <span className="font-mono text-text tabular-nums">
                 {feitas}/{cartas.length}
               </span>{" "}
-              {t("cartas dominadas")} ·{" "}
-              <span className="font-semibold text-accent tabular-nums">+{feitas * XP_POR_CARTA} XP</span>
+              {t("cartas dominadas")}
             </p>
-            <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={() => ir(0)}
-                className="rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent/10 active:scale-[0.97]"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-text/5 active:scale-[0.97]"
               >
                 {t("Revisar de novo")}
               </button>
               <button
                 type="button"
                 onClick={fechar}
-                className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white transition-transform active:scale-[0.97]"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-transform active:scale-[0.97]"
               >
                 {t("Voltar aos baralhos")}
               </button>
@@ -328,17 +322,17 @@ function MesaDoBaralho({
                 className="tcrm-carta block w-full text-left"
               >
                 <span className="tcrm-carta-interna grid" data-virada={virada}>
-                  <span className="tcrm-face flex min-h-[min(22rem,58svh)] flex-col rounded-3xl border border-border bg-surface p-5 [grid-area:1/1] sm:p-6">
-                    <span className="text-xs font-medium tracking-wide text-text-muted uppercase tabular-nums">
-                      {indice + 1} / {cartas.length}
+                  <span className="tcrm-face flex min-h-[min(22rem,58svh)] flex-col rounded-2xl border border-border bg-surface p-5 [grid-area:1/1] sm:p-6">
+                    <span className="font-mono text-xs text-text-muted tabular-nums">
+                      {indice + 1}/{cartas.length}
                     </span>
-                    <span className="flex flex-1 items-center justify-center py-6 text-center text-xl leading-snug font-bold tracking-[-0.02em] text-balance sm:text-2xl">
+                    <span className="flex flex-1 items-center justify-center py-6 text-center text-xl leading-snug font-medium tracking-[-0.01em] text-balance sm:text-2xl">
                       {carta.frente}
                     </span>
                     <span className="text-center text-xs text-text-muted">{t("Toque para virar")}</span>
                   </span>
-                  <span className="tcrm-face tcrm-verso flex min-h-[min(22rem,58svh)] flex-col gap-3 rounded-3xl border border-accent/40 bg-surface p-5 [grid-area:1/1] sm:p-6">
-                    <span className="text-xs font-semibold tracking-wide text-accent uppercase">{carta.frente}</span>
+                  <span className="tcrm-face tcrm-verso flex min-h-[min(22rem,58svh)] flex-col gap-3 rounded-2xl border border-border bg-surface p-5 [grid-area:1/1] sm:p-6">
+                    <span className="text-sm text-text-muted">{carta.frente}</span>
                     <span className="flex max-h-[52svh] flex-col gap-3 overflow-y-auto overscroll-contain">
                       {carta.verso.map((b, j) => (
                         <BlocoDoVerso key={j} bloco={b} />
@@ -355,21 +349,21 @@ function MesaDoBaralho({
                 aria-label={t("Anterior")}
                 disabled={indice === 0}
                 onClick={() => ir(indice - 1)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 active:scale-95 disabled:opacity-30"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-white/15 active:scale-95 disabled:opacity-30"
               >
                 <ArrowLeft size={18} aria-hidden />
               </button>
               <button
                 type="button"
                 onClick={() => responder(false)}
-                className="h-11 flex-1 rounded-full bg-white/10 text-sm font-medium text-white transition-colors hover:bg-white/20 active:scale-[0.97]"
+                className="h-11 flex-1 rounded-lg bg-white/10 text-sm font-medium text-white transition-colors hover:bg-white/15 active:scale-[0.97]"
               >
                 {t("Ainda não")}
               </button>
               <button
                 type="button"
                 onClick={() => responder(true)}
-                className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-accent text-sm font-semibold text-white transition-transform active:scale-[0.97]"
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-accent text-sm font-medium text-white transition-transform active:scale-[0.97]"
               >
                 <Check size={16} aria-hidden />
                 {t("Dominei")}
@@ -378,7 +372,7 @@ function MesaDoBaralho({
                 type="button"
                 aria-label={t("Próxima")}
                 onClick={() => ir(indice + 1)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 active:scale-95"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-white/15 active:scale-95"
               >
                 <ArrowRight size={18} aria-hidden />
               </button>
@@ -399,11 +393,9 @@ export function Workshop({ secoes }: { secoes: SecaoDoManual[] }) {
   const baralhos = useMemo<Baralho[]>(
     () =>
       secoes
-        .map((secao) => {
-          const [icone, nome] = iconeETitulo(secao.titulo);
-          return { secao, icone, nome, cartas: cartasDoCorpo(secao.corpo) };
-        })
-        .filter((b) => b.cartas.length > 0),
+        .map((secao) => ({ secao, nome: iconeETitulo(secao.titulo)[1], cartas: cartasDoCorpo(secao.corpo) }))
+        .filter((b) => b.cartas.length > 0)
+        .map((b, i) => ({ ...b, numero: String(i + 1).padStart(2, "0") })),
     [secoes],
   );
 
@@ -420,47 +412,25 @@ export function Workshop({ secoes }: { secoes: SecaoDoManual[] }) {
   const total = baralhos.reduce((n, b) => n + b.cartas.length, 0);
   const feitas = baralhos.reduce((n, b) => n + feitasDe(b), 0);
   const completos = baralhos.filter((b) => feitasDe(b) === b.cartas.length).length;
-  const NOMES_DE_NIVEL: Record<string, string> = {
-    Novato: t("Novato"),
-    Aprendiz: t("Aprendiz"),
-    Consultor: t("Consultor"),
-    Pro: t("Pro"),
-    Lenda: t("Lenda da Moto Line"),
-  };
   const baralhoAberto = baralhos.find((b) => b.secao.slug === aberto);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      <div className="tcrm-placar flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl border border-border bg-surface p-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15 text-2xl" aria-hidden>
-            🎮
-          </span>
-          <div>
-            <p className="text-xs font-medium tracking-wide text-text-muted uppercase">{t("Seu nível")}</p>
-            <p className="text-lg font-bold">{NOMES_DE_NIVEL[nivel(feitas, total)]}</p>
-          </div>
-        </div>
-        <div className="min-w-[12rem] flex-1">
-          <div className="mb-1.5 flex justify-between text-sm">
-            <span className="text-text-muted">
-              <span className="font-semibold text-text tabular-nums">
-                {feitas}/{total}
-              </span>{" "}
-              {t("cartas dominadas")}
-            </span>
-            <span className="font-semibold text-accent tabular-nums">{feitas * XP_POR_CARTA} XP</span>
-          </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-accent/10">
-            <div
-              className="tcrm-barra-xp h-full rounded-full bg-accent"
-              style={{ transform: `scaleX(${total ? feitas / total : 0})` }}
-            />
-          </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border pb-4">
+        <p className="text-sm text-text-muted">
+          <span className="font-mono text-text tabular-nums">
+            {feitas}/{total}
+          </span>{" "}
+          {t("cartas dominadas")}
+        </p>
+        <div className="h-1 min-w-[8rem] flex-1 overflow-hidden rounded-full bg-text/10">
+          <div
+            className="tcrm-barra-xp h-full rounded-full bg-accent"
+            style={{ transform: `scaleX(${total ? feitas / total : 0})` }}
+          />
         </div>
         <p className="text-sm text-text-muted">
-          🏆{" "}
-          <span className="font-semibold text-text tabular-nums">
+          <span className="font-mono text-text tabular-nums">
             {completos}/{baralhos.length}
           </span>{" "}
           {t("baralhos completos")}
@@ -476,39 +446,38 @@ export function Workshop({ secoes }: { secoes: SecaoDoManual[] }) {
               <button
                 type="button"
                 onClick={() => setAberto(b.secao.slug)}
-                className="tcrm-baralho group flex h-full w-full flex-col gap-3 rounded-3xl border border-border bg-surface p-5 text-left"
-                data-completo={completo}
+                className="tcrm-baralho flex h-full w-full flex-col gap-4 rounded-2xl border border-border bg-surface p-5 text-left"
               >
-                <span className="flex items-start justify-between gap-2">
-                  <span className="text-4xl transition-transform group-hover:-rotate-6" aria-hidden>
-                    {b.icone ?? "📘"}
-                  </span>
+                <span className="flex items-center justify-between gap-2 text-xs text-text-muted">
+                  <span className="font-mono tabular-nums">{b.numero}</span>
                   {completo ? (
-                    <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-500">
-                      <Check size={12} aria-hidden />
+                    <span className="flex items-center gap-1 text-emerald-500">
+                      <Check size={14} aria-hidden />
                       {t("Completo")}
                     </span>
                   ) : b.secao.so_gestor ? (
-                    <span className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs">
-                      <Lock size={11} aria-hidden />
+                    <span className="flex items-center gap-1">
+                      <Lock size={14} aria-hidden />
                       {t("Só gestores veem")}
                     </span>
                   ) : null}
                 </span>
                 <span>
-                  <span className="block text-lg leading-tight font-bold tracking-[-0.01em]">{b.nome}</span>
+                  <span className="block text-base leading-snug font-medium">{b.nome}</span>
                   {b.secao.resumo ? (
                     <span className="mt-1 line-clamp-2 block text-sm text-text-muted">{b.secao.resumo}</span>
                   ) : null}
                 </span>
-                <span className="mt-auto flex items-center gap-2 text-xs text-text-muted tabular-nums">
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-accent/10">
+                <span className="mt-auto flex items-center gap-3 text-xs text-text-muted">
+                  <span className="h-1 flex-1 overflow-hidden rounded-full bg-text/10">
                     <span
-                      className="block h-full rounded-full bg-accent"
+                      className={`block h-full rounded-full ${completo ? "bg-emerald-500" : "bg-accent"}`}
                       style={{ width: `${(n / b.cartas.length) * 100}%` }}
                     />
                   </span>
-                  {n}/{b.cartas.length}
+                  <span className="font-mono tabular-nums">
+                    {n}/{b.cartas.length}
+                  </span>
                 </span>
               </button>
             </li>

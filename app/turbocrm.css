@@ -915,22 +915,22 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
 /* ---- Workshop: baralhos de flashcards ---- */
 .tcrm-baralho {
   transition:
-    transform 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
+    transform 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 }
 .tcrm-baralho:active {
-  transform: scale(0.98);
-}
-.tcrm-baralho[data-completo="true"] {
-  border-color: color-mix(in oklab, rgb(16 185 129) 45%, transparent);
+  transform: scale(0.99);
 }
 @media (hover: hover) and (pointer: fine) {
   .tcrm-baralho:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--color-accent, currentColor) 45%, transparent);
-    box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-accent, black) 45%, transparent);
+    border-color: color-mix(in oklab, var(--color-text, currentColor) 18%, transparent);
+    background-color: var(--color-surface-elevated);
   }
+}
+.tcrm-baralho:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 .tcrm-barra-xp {
   transform-origin: left;
@@ -1013,7 +1013,7 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
   background: rgb(255 255 255 / 0.7);
 }
 .tcrm-segmento[data-estado="feita"] {
-  background: rgb(16 185 129);
+  background: rgb(16 185 129 / 0.8);
 }
 .tcrm-fim-do-baralho {
   animation: tcrm-fim-entra 420ms var(--ease-out-slow);

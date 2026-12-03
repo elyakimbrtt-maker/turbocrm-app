@@ -91,17 +91,3 @@ export function partesComNegrito(texto: string): string[] {
 export function chaveDaCarta(slug: string, carta: Carta): string {
   return `${slug}#${carta.frente}`;
 }
-
-export const NIVEIS = [
-  { ate: 0.25, nome: "Novato" },
-  { ate: 0.5, nome: "Aprendiz" },
-  { ate: 0.75, nome: "Consultor" },
-  { ate: 1, nome: "Pro" },
-] as const;
-
-/** O nível pela fração de cartas dominadas; tudo dominado é "Lenda". */
-export function nivel(dominadas: number, total: number): string {
-  if (total > 0 && dominadas >= total) return "Lenda";
-  const f = total > 0 ? dominadas / total : 0;
-  return NIVEIS.find((n) => f < n.ate)?.nome ?? "Pro";
-}
