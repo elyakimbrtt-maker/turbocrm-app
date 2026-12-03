@@ -9,7 +9,7 @@
  * shortcut: progresso em localStorage, então não segue a pessoa para outro
  * aparelho nem aparece para o gestor; vira tabela quando o gestor quiser ver.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
@@ -150,17 +150,53 @@ function MesaDoBaralho({
   const { cartas, secao } = baralho;
   const [indice, setIndice] = useState(0);
   const [virada, setVirada] = useState(false);
+  // De que lado a carta nova entra: a mesma direção do gesto (consistência espacial).
+  const [lado, setLado] = useState<"prox" | "ant" | null>(null);
   const fim = indice >= cartas.length;
   const carta = cartas[indice];
   const feitas = cartas.filter((c) => dominadas.has(chaveDaCarta(secao.slug, c))).length;
 
   const ir = useCallback(
     (i: number) => {
+      const alvo = Math.max(0, Math.min(i, cartas.length));
+      setLado(alvo > indice ? "prox" : alvo < indice ? "ant" : null);
       setVirada(false);
-      setIndice(Math.max(0, Math.min(i, cartas.length)));
+      setIndice(alvo);
     },
-    [cartas.length],
+    [cartas.length, indice],
   );
+
+  // A página de trás não rola com a mesa aberta (no celular ela "vaza" pelo toque).
+  useEffect(() => {
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = antes;
+    };
+  }, []);
+
+  // Arrastar a carta para o lado troca de carta. Um peteleco rápido basta
+  // (velocidade > 0,11 px/ms), sem exigir arrastar longe; no começo e no fim
+  // do baralho o arrasto amortece. O transform vai direto no elemento.
+  const arrasto = useRef<{ x0: number; t0: number; id: number; ativo: boolean } | null>(null);
+  const ignorarClique = useRef(false);
+  const cartaRef = useRef<HTMLDivElement>(null);
+  const soltar = (e: PointerEvent) => {
+    const a = arrasto.current;
+    arrasto.current = null;
+    const el = cartaRef.current;
+    if (!a || a.id !== e.pointerId || !a.ativo || !el) return;
+    const dx = e.clientX - a.x0;
+    const rapido = Math.abs(dx) / Math.max(1, e.timeStamp - a.t0) > 0.11;
+    el.style.transition = "transform 220ms cubic-bezier(0.23, 1, 0.32, 1)";
+    el.style.transform = "";
+    // O clique que o navegador manda depois do arrasto não vira a carta.
+    if (e.type === "pointerup") ignorarClique.current = true;
+    if (Math.abs(dx) > 90 || rapido) {
+      if (dx < 0) ir(indice + 1);
+      else if (indice > 0) ir(indice - 1);
+    }
+  };
   const responder = (sim: boolean) => {
     if (carta) marcar(chaveDaCarta(secao.slug, carta), sim);
     ir(indice + 1);
@@ -188,7 +224,7 @@ function MesaDoBaralho({
       className="tcrm-mesa fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={fechar}
     >
-      <div className="flex w-full max-w-md flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+      <div className="tcrm-mesa-painel flex w-full max-w-md flex-col gap-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 text-white">
           <div className="flex min-w-0 items-center gap-2">
             <span className="text-2xl" aria-hidden>
@@ -252,33 +288,66 @@ function MesaDoBaralho({
           </div>
         ) : carta ? (
           <>
-            <button
-              type="button"
-              aria-label={t("Virar carta")}
-              aria-pressed={virada}
-              onClick={() => setVirada((v) => !v)}
-              className="tcrm-carta block w-full text-left"
+            <div
+              ref={cartaRef}
+              className="tcrm-arrastavel"
+              onPointerDown={(e) => {
+                if (!e.isPrimary || arrasto.current) return;
+                arrasto.current = { x0: e.clientX, t0: e.timeStamp, id: e.pointerId, ativo: false };
+              }}
+              onPointerMove={(e) => {
+                const a = arrasto.current;
+                const el = cartaRef.current;
+                if (!a || a.id !== e.pointerId || !el) return;
+                let dx = e.clientX - a.x0;
+                if (!a.ativo) {
+                  if (Math.abs(dx) < 8) return;
+                  a.ativo = true;
+                  el.setPointerCapture(e.pointerId);
+                  el.style.transition = "none";
+                }
+                if (dx > 0 && indice === 0) dx *= 0.3;
+                el.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
+              }}
+              onPointerUp={soltar}
+              onPointerCancel={soltar}
             >
-              <span className="tcrm-carta-interna grid" data-virada={virada}>
-                <span className="tcrm-face flex min-h-[22rem] flex-col rounded-3xl border border-border bg-surface p-6 [grid-area:1/1]">
-                  <span className="text-xs font-medium tracking-wide text-text-muted uppercase tabular-nums">
-                    {indice + 1} / {cartas.length}
+              <button
+                key={indice}
+                type="button"
+                aria-label={t("Virar carta")}
+                aria-pressed={virada}
+                onClick={() => {
+                  if (ignorarClique.current) {
+                    ignorarClique.current = false;
+                    return;
+                  }
+                  setVirada((v) => !v);
+                }}
+                data-lado={lado ?? undefined}
+                className="tcrm-carta block w-full text-left"
+              >
+                <span className="tcrm-carta-interna grid" data-virada={virada}>
+                  <span className="tcrm-face flex min-h-[min(22rem,58svh)] flex-col rounded-3xl border border-border bg-surface p-5 [grid-area:1/1] sm:p-6">
+                    <span className="text-xs font-medium tracking-wide text-text-muted uppercase tabular-nums">
+                      {indice + 1} / {cartas.length}
+                    </span>
+                    <span className="flex flex-1 items-center justify-center py-6 text-center text-xl leading-snug font-bold tracking-[-0.02em] text-balance sm:text-2xl">
+                      {carta.frente}
+                    </span>
+                    <span className="text-center text-xs text-text-muted">{t("Toque para virar")}</span>
                   </span>
-                  <span className="flex flex-1 items-center justify-center py-6 text-center text-2xl leading-snug font-bold tracking-[-0.02em] text-balance">
-                    {carta.frente}
+                  <span className="tcrm-face tcrm-verso flex min-h-[min(22rem,58svh)] flex-col gap-3 rounded-3xl border border-accent/40 bg-surface p-5 [grid-area:1/1] sm:p-6">
+                    <span className="text-xs font-semibold tracking-wide text-accent uppercase">{carta.frente}</span>
+                    <span className="flex max-h-[52svh] flex-col gap-3 overflow-y-auto overscroll-contain">
+                      {carta.verso.map((b, j) => (
+                        <BlocoDoVerso key={j} bloco={b} />
+                      ))}
+                    </span>
                   </span>
-                  <span className="text-center text-xs text-text-muted">{t("Toque para virar")}</span>
                 </span>
-                <span className="tcrm-face tcrm-verso flex min-h-[22rem] flex-col gap-3 rounded-3xl border border-accent/40 bg-surface p-6 [grid-area:1/1]">
-                  <span className="text-xs font-semibold tracking-wide text-accent uppercase">{carta.frente}</span>
-                  <span className="flex max-h-[52vh] flex-col gap-3 overflow-y-auto">
-                    {carta.verso.map((b, j) => (
-                      <BlocoDoVerso key={j} bloco={b} />
-                    ))}
-                  </span>
-                </span>
-              </span>
-            </button>
+              </button>
+            </div>
 
             <div className="flex items-center gap-2">
               <button
@@ -385,7 +454,7 @@ export function Workshop({ secoes }: { secoes: SecaoDoManual[] }) {
           <div className="h-2.5 overflow-hidden rounded-full bg-accent/10">
             <div
               className="tcrm-barra-xp h-full rounded-full bg-accent"
-              style={{ width: `${total ? (feitas / total) * 100 : 0}%` }}
+              style={{ transform: `scaleX(${total ? feitas / total : 0})` }}
             />
           </div>
         </div>
