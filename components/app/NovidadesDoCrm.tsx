@@ -20,7 +20,7 @@ import {
 import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
 
-const EDICAO = "2026-12-01";
+const EDICAO = "2026-12-03";
 const CHAVE_VISTA = "turbocrm.novidades.vista";
 
 interface Passo {
@@ -37,75 +37,58 @@ export function NovidadesDoCrm() {
   const PASSOS: Passo[] = [
     {
       titulo: t("Novidades no CRM"),
-      texto: t(
-        "O CRM ganhou várias mudanças para agilizar o atendimento. Leva menos de um minuto: veja onde fica cada uma.",
-      ),
+      texto: t("O CRM mudou de novo para deixar o atendimento mais rápido. Leva um minuto: veja o que tem de novo e onde fica."),
       onde: t("Use Próximo para avançar."),
     },
     {
-      titulo: t("No celular: lista no lugar do quadro"),
-      texto: t(
-        "No celular o funil abre como uma lista, parecida com o WhatsApp. O botão verde abre a conversa do cliente; tocando no nome você vê os detalhes.",
-      ),
-      onde: t(
-        "Funil › no celular. Filtros fica no botão Filtros; Novo negócio é o botão redondo no canto.",
-      ),
+      titulo: t("Notícias do dia no Início"),
+      texto: t("Todo dia o Turbo Informa publica as notícias de motos e de juros que interessam ao cliente. Use para puxar assunto."),
+      onde: t("Menu lateral › Início. Passe as notícias para o lado."),
     },
     {
-      titulo: t("Ative as notificações"),
-      texto: t(
-        "Para saber na hora quando chegar cliente ou mensagem, ative as notificações neste aparelho pela faixa amarela no topo.",
-      ),
-      onde: t(
-        "No iPhone: Compartilhar › Adicionar à Tela de Início, abra o CRM pelo ícone e ative.",
-      ),
+      titulo: t("Workshop"),
+      texto: t("O manual de atendimento virou baralhos de cartas. Leia a pergunta, vire a carta e marque o que você já domina."),
+      onde: t("Menu lateral › Equipe › Workshop."),
     },
     {
-      titulo: t("Aba Inbox ao lado do funil"),
-      texto: t("Do funil você vai direto para as conversas, sem procurar no menu."),
-      onde: t("Funil › aba Inbox, ao lado de Quadro e Lista."),
-    },
-    {
-      titulo: t("Etapa FOLLOW-UP"),
-      texto: t(
-        "A etapa Qualificado agora se chama FOLLOW-UP. Os clientes da Eloysa foram divididos entre Guilherme e Felipe e estão nessa etapa para retomar o contato.",
-      ),
-      onde: t("Funil › coluna FOLLOW-UP."),
-    },
-    {
-      titulo: t("Estoque de motos"),
-      texto: t(
-        "Cadastre as motos com fotos, preço e descrição. É de lá que você envia a moto para o cliente.",
-      ),
-      onde: t("Menu lateral › Estoque › Novo produto."),
-    },
-    {
-      titulo: t("Enviar uma moto pela conversa"),
-      texto: t(
-        "Na conversa com o cliente, escolha a moto e ela vai com as fotos, o preço e a descrição.",
-      ),
-      onde: t("Conversa › botão + › Moto do estoque."),
-    },
-    {
-      titulo: t("Guardar documentos no card"),
-      texto: t(
-        "O cliente mandou CNH, RG ou contrato pelo WhatsApp? Guarde no card dele com um toque, sem baixar nada.",
-      ),
-      onde: t("Na mensagem com o arquivo › menu da mensagem › Guardar no card do cliente."),
-    },
-    {
-      titulo: t("Quadro mais limpo"),
-      texto: t(
-        "O quadro agora abre compacto, com colunas mais estreitas, para caber mais clientes na tela.",
-      ),
+      titulo: t("Quadro novo"),
+      texto: t("Cada coluna tem a cor da etapa no topo, com a quantidade e o total em reais. Os cards mostram só o que importa."),
       onde: t("Funil › Quadro."),
     },
     {
-      titulo: t("Valor da venda obrigatório"),
-      texto: t(
-        "Ao marcar uma venda como ganha, o CRM pede o valor da moto. É com ele que sai o relatório de vendas do mês.",
-      ),
-      onde: t("Arraste o card para VENDA ou use Marcar como ganho e informe o valor."),
+      titulo: t("Cliente novo direto na etapa"),
+      texto: t("O + no topo de cada coluna cadastra o cliente já naquela etapa, sem arrastar depois."),
+      onde: t("Funil › + ao lado do número da coluna."),
+    },
+    {
+      titulo: t("O negócio dentro da conversa"),
+      texto: t("Na conversa, o negócio do cliente fica logo abaixo do contato. Clique na barra para mudar a etapa, ou em Venda e Perdido para fechar. A ficha (CPF, moto, entrada, CNH) se edita ali mesmo."),
+      onde: t("Conversa › painel da direita."),
+    },
+    {
+      titulo: t("Menu Mais"),
+      texto: t("Transferir, Arquivar, Marcar como pessoal e Ver contato agora ficam juntos no menu Mais, para o topo da conversa não ficar lotado."),
+      onde: t("Conversa › botão Mais, no topo."),
+    },
+    {
+      titulo: t("Respostas rápidas"),
+      texto: t("As mensagens que você mais manda estão prontas, separadas por momento do atendimento. Um toque coloca o texto na caixa para você ajustar e enviar."),
+      onde: t("Conversa › acima da caixa de mensagem."),
+    },
+    {
+      titulo: t("Áudio vira texto"),
+      texto: t("Os áudios que o cliente manda ganham a transcrição embaixo. Dá para ler sem ouvir."),
+      onde: t("Na mensagem de áudio › Transcrição."),
+    },
+    {
+      titulo: t("A Clarice sugere a resposta"),
+      texto: t("Durante a semana a Clarice escreve uma sugestão e você decide: aprovar e enviar, ou rejeitar dizendo o que mudar. No fim de semana, de sábado 11h até segunda 9h, ela responde sozinha."),
+      onde: t("Conversa › Resposta sugerida, acima da caixa de mensagem."),
+    },
+    {
+      titulo: t("CPF e nascimento vão sozinhos para o card"),
+      texto: t("Quando o cliente responde a ficha com CPF e data de nascimento, o CRM preenche o card dele. Só preenche o que estiver vazio, nunca apaga o que você escreveu."),
+      onde: t("Card do cliente › campos CPF e Data de nascimento."),
     },
   ];
 
