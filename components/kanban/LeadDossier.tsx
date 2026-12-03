@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/hooks/i18n/useT";
 import { useActiveOrg, usePermission, useUser } from "@/hooks/auth/AuthProvider";
 import { ROLE_RANK } from "@/lib/auth/types";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { FileUploadCustomField } from "./FileUploadCustomField";
 import { FichaDoCliente } from "./FichaDoCliente";
 import { useLeadTimeline } from "@/hooks/leads/useLeadTimeline";
@@ -183,9 +183,12 @@ export function LeadDossier({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="flex w-[calc(100vw-2rem)] max-w-xl flex-col gap-0 overflow-y-auto"
+    // TurboCRM: o dossiê é uma gaveta lateral (à moda do Bitrix) — o quadro
+    // continua atrás, e fechar volta ao mesmo lugar.
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-2xl"
         // Observável pelo mesmo motivo do board: "a assinatura morreu" e "nada
         // aconteceu" têm a mesma aparência, que é silêncio.
         data-realtime-status={timeline.realtimeStatus.toLowerCase()}
@@ -194,9 +197,9 @@ export function LeadDossier({
         // negócio sem novidade é um estado normal.
         data-refetch-divergencias={timeline.seguranca.divergencias}
       >
-        <DialogHeader className="pb-3">
-          <DialogTitle className="pr-8 text-base leading-6">{lead.title}</DialogTitle>
-        </DialogHeader>
+        <SheetHeader className="pb-3">
+          <SheetTitle className="pr-8 text-base leading-6">{lead.title}</SheetTitle>
+        </SheetHeader>
 
         {/* ① cabeçalho vivo */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border pb-3 text-xs">
@@ -396,7 +399,7 @@ export function LeadDossier({
           pipelineId={pipelineId}
           podeCriar={podeCriarProposta}
         />
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

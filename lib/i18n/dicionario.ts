@@ -19318,6 +19318,7 @@ export const DICIONARIO: Traducoes = {
   "Novo negócio nesta etapa": { es: "Nuevo negocio en esta etapa" },
   "Mostrar no card do quadro": { es: "Mostrar en la tarjeta del tablero" },
   "Mais ações desta conversa": { es: "Más acciones de esta conversación" },
+  "Abrir chat": { es: "Abrir chat" },
   "O CRM mudou de novo para deixar o atendimento mais rápido. Leva um minuto: veja o que tem de novo e onde fica.": { es: "El CRM cambió de nuevo para que la atención sea más rápida. Lleva un minuto: mira qué hay de nuevo y dónde está." },
   "Notícias do dia no Início": { es: "Noticias del día en Inicio" },
   "Todo dia o Turbo Informa publica as notícias de motos e de juros que interessam ao cliente. Use para puxar assunto.": { es: "Cada día Turbo Informa publica las noticias de motos y de intereses que le importan al cliente. Úsalas para iniciar la conversación." },
