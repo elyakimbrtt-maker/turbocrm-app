@@ -59,6 +59,8 @@ interface KanbanBoardProps {
    * É a razão de o funil arquivado ser abrível sem desarquivar.
    */
   somenteLeitura?: boolean;
+  /** TurboCRM: o "+" do cabeçalho da coluna abre o cadastro rápido nesta etapa. */
+  onNovoNaEtapa?: (stageId: string) => void;
 }
 
 function groupLeadsByStage(stages: Stage[], leads: Lead[]): Map<string, Lead[]> {
@@ -101,6 +103,7 @@ export function KanbanBoard({
   stages: stagesProp,
   leads: leadsProp,
   pipeline: pipelineProp,
+  onNovoNaEtapa,
   selectedIds,
   pulses: pulsesProp,
   onSelectionChange,
@@ -161,6 +164,14 @@ export function KanbanBoard({
     const raw = (pipelineProp ?? queryResult.data?.pipeline)?.settings?.canonical_tags;
     return Array.isArray(raw) ? raw.filter((t): t is string => typeof t === "string") : [];
   }, [pipelineProp, queryResult.data?.pipeline]);
+
+  const camposNoCard = useMemo(
+    () =>
+      camposPorEscopo(camposDoFunil((pipelineProp ?? queryResult.data?.pipeline)?.settings ?? null), "negocio").filter(
+        (c) => c.no_card && c.type !== "file",
+      ),
+    [pipelineProp, queryResult.data?.pipeline],
+  );
 
   // O dossiê é do BOARD e não da página: ele precisa do lead inteiro e do nome
   // do estágio, que só existem aqui depois do agrupamento.
@@ -407,6 +418,8 @@ export function KanbanBoard({
               onTrocarCor={(cor) => renameStage.mutate({ stageId: stage.id, color: cor })}
               denso={denso}
               somenteLeitura={somenteLeitura}
+              camposNoCard={camposNoCard}
+              onNovo={onNovoNaEtapa ? () => onNovoNaEtapa(stage.id) : undefined}
             />
           ))}
         </div>

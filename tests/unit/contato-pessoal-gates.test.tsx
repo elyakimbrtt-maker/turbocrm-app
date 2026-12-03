@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +17,9 @@ import type { ConversationWithContact } from "@/hooks/inbox/useConversationsReal
  * Linha para reverter: `components/inbox/ConversationHeader.tsx`,
  * `app/app/contacts/[id]/_client.tsx` (mesmo gate, lado a lado com o de admin).
  */
+
+/** TurboCRM: marcar/desmarcar pessoal moram no menu "Mais" do cabeçalho. */
+const abrirMais = () => fireEvent.keyDown(screen.getByTestId("acoes-mais"), { key: "Enter" });
 
 const papel = vi.hoisted(() => ({ atual: "agent" }));
 const marcarMutate = vi.hoisted(() => vi.fn());
@@ -140,6 +143,7 @@ describe("gate do botão pessoal no cabeçalho", () => {
   it("atendente não vê nem marcar nem desmarcar", () => {
     papel.atual = "agent";
     const { unmount } = render(<ConversationHeader conversation={conversa(false)} />);
+    abrirMais();
     expect(screen.queryByTestId("marcar-pessoal")).toBeNull();
     expect(screen.queryByTestId("desmarcar-pessoal")).toBeNull();
     unmount();
@@ -148,6 +152,7 @@ describe("gate do botão pessoal no cabeçalho", () => {
   it("gerente vê marcar no contato normal", () => {
     papel.atual = "manager";
     const { unmount } = render(<ConversationHeader conversation={conversa(false)} />);
+    abrirMais();
     expect(screen.getByTestId("marcar-pessoal")).toBeTruthy();
     expect(screen.queryByTestId("desmarcar-pessoal")).toBeNull();
     unmount();
@@ -156,6 +161,7 @@ describe("gate do botão pessoal no cabeçalho", () => {
   it("gerente vê desmarcar (e não marcar) no contato pessoal", () => {
     papel.atual = "manager";
     const { unmount } = render(<ConversationHeader conversation={conversa(true)} />);
+    abrirMais();
     expect(screen.getByTestId("desmarcar-pessoal")).toBeTruthy();
     expect(screen.queryByTestId("marcar-pessoal")).toBeNull();
     unmount();
@@ -173,6 +179,7 @@ describe("gate do botão pessoal no cabeçalho", () => {
     papel.atual = "manager";
     const user = userEvent.setup();
     const { unmount } = render(<ConversationHeader conversation={conversa(false)} />);
+    abrirMais();
     await user.click(screen.getByTestId("marcar-pessoal"));
     expect(marcarMutate).not.toHaveBeenCalled();
     expect(await screen.findByText("Marcar este contato como pessoal?")).toBeTruthy();
@@ -183,6 +190,7 @@ describe("gate do botão pessoal no cabeçalho", () => {
     papel.atual = "manager";
     const user = userEvent.setup();
     const { unmount } = render(<ConversationHeader conversation={conversa(true)} />);
+    abrirMais();
     await user.click(screen.getByTestId("desmarcar-pessoal"));
     expect(desmarcarMutate).toHaveBeenCalledTimes(1);
     unmount();

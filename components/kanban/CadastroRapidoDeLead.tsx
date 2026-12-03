@@ -28,6 +28,8 @@ interface Props {
   stages: Stage[];
   /** Abre o formulário completo (valor, etapa, tags…). */
   onCadastroCompleto: () => void;
+  /** TurboCRM: etapa escolhida pelo "+" da coluna; sem ela, a primeira do funil. */
+  etapaId?: string | null;
 }
 
 interface Existente {
@@ -40,7 +42,7 @@ interface Existente {
  * O lead nasce na primeira etapa do funil. Se o telefone já é de um contato com
  * negócio aberto NESTE funil, não cria outro: oferece abrir o que já existe.
  */
-export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, onCadastroCompleto }: Props) {
+export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, onCadastroCompleto, etapaId }: Props) {
   const t = useT();
   const qc = useQueryClient();
   const [nome, setNome] = useState("");
@@ -50,9 +52,10 @@ export function CadastroRapidoDeLead({ open, onOpenChange, pipelineId, stages, o
   const [salvando, setSalvando] = useState(false);
   const [existente, setExistente] = useState<Existente | null>(null);
 
-  const primeiraEtapa = [...stages]
+  const abertas = [...stages]
     .filter((s) => !s.is_won && !s.is_lost && !s.is_archived)
-    .sort((a, b) => a.position - b.position)[0];
+    .sort((a, b) => a.position - b.position);
+  const primeiraEtapa = abertas.find((s) => s.id === etapaId) ?? abertas[0];
   const digitosDoTelefone = telefone.replace(/\D/g, "");
   // TurboCRM: telefone só de zeros (00000) = cliente de TESTE. Nasce sem telefone,
   // sem CPF (0000 é aceito) e com a tag "teste", para a equipe treinar o cadastro.

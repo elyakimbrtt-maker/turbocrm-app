@@ -1318,6 +1318,23 @@ function PipelineEditor({
                 </label>
               </div>
             )}
+            {/* TurboCRM: o valor aparece no card do quadro, sob o título. Desmarcar apaga a chave. */}
+            {f.type !== "file" && (
+              <label className="flex items-center gap-1 text-xs lg:col-span-4">
+                <input
+                  type="checkbox"
+                  aria-label={`${t("Mostrar no card do quadro")} ${i + 1}`}
+                  checked={f.no_card === true}
+                  onChange={(ev) => {
+                    const next = [...fields];
+                    const { no_card: _apagado, ...semNoCard } = f;
+                    next[i] = ev.target.checked ? { ...f, no_card: true } : (semNoCard as CustomFieldDef);
+                    setFields(next);
+                  }}
+                />
+                {t("Mostrar no card do quadro")}
+              </label>
+            )}
             {/* ── QUANDO ESTE CAMPO OBRIGA (issue #1536) ────────────────────
                 O `obrigatorio_em` nasceu no schema sem nenhuma tela: quem
                 operava não conseguia ligar a régua principal do PR. As três

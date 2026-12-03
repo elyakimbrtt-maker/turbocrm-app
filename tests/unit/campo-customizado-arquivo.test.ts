@@ -263,14 +263,12 @@ describe("ArquivosNoCard", () => {
     expect(abrirDossie).not.toHaveBeenCalled();
   });
 
-  it("⭐ campo vazio aparece como tal, com o rótulo do funil, e não quebra o card", () => {
+  it("TurboCRM: campo vazio não ocupa o card do quadro (segue visível no dossiê)", () => {
     const lead = primeiro(anexarAnexosAosNegocios(negocios(NEGOCIO), [], [CAMPO_DOCUMENTO]));
 
-    render(h(ArquivosNoCard, { lead }));
+    const { container } = render(h(ArquivosNoCard, { lead }));
 
-    expect(screen.getByTestId("arquivos-do-campo-documentos")).toHaveTextContent("0");
-    expect(screen.getByText("Nenhum arquivo anexado")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("CONTROLE — lead sem campo de arquivo declarado não desenha bloco nenhum", () => {

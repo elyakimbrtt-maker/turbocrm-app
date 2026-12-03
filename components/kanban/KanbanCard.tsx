@@ -7,6 +7,7 @@ import { formatValorDoNegocio, MOEDA_PADRAO } from "@/lib/money";
 import { rotuloDaRecorrencia } from "@/lib/leads/valor-recorrente";
 import type { Lead } from "@/lib/types/leads";
 import type { Stage } from "@/lib/kanban/types";
+import type { CustomFieldDef } from "@/lib/schemas/settings";
 import { resolveCardState, stageAgeLabel, type CardInput } from "@/lib/kanban/card-state";
 import { KanbanCardActions } from "./KanbanCardActions";
 import { NextActionSlot } from "./NextActionSlot";
@@ -69,6 +70,17 @@ interface KanbanCardProps {
    * de escrita próprias).
    */
   somenteLeitura?: boolean;
+  /** TurboCRM: campos do funil marcados `no_card` (ex.: a moto de interesse). */
+  camposNoCard?: CustomFieldDef[];
+}
+
+/** O texto de um campo no card: rótulo da opção, "Sim" no booleano, nada quando vazio. */
+function textoDoCampo(campo: CustomFieldDef, valor: unknown, sim: string): string | null {
+  if (valor === null || valor === undefined || valor === "" || valor === false) return null;
+  if (valor === true) return `${campo.label}: ${sim}`;
+  const itens = Array.isArray(valor) ? valor : [valor];
+  const rotulos = itens.map((v) => campo.options?.find((o) => o.value === v)?.label ?? String(v));
+  return rotulos.join(", ") || null;
 }
 
 function formatValor(cents: number | null, currency: string | null): string | null {
@@ -104,8 +116,13 @@ export function KanbanCard({
   onMoverPara,
   denso = false,
   somenteLeitura = false,
+  camposNoCard,
 }: KanbanCardProps) {
   const t = useT();
+  const detalhes = (camposNoCard ?? [])
+    .map((c) => textoDoCampo(c, lead.custom_fields?.[c.key], t("Sim")))
+    .filter((x): x is string => Boolean(x))
+    .join(" · ");
   const value = formatValor(card.valueCents, card.currency);
   /**
    * A MENSALIDADE, ao lado do valor único (fatia 1 da #3602): o card escreve
@@ -270,10 +287,10 @@ export function KanbanCard({
               <h3
                 // Compacto: UMA linha, com o texto inteiro no `title` (e no
                 // dossiê). O dado não some — some a segunda linha.
-                title={denso ? card.title : undefined}
+                title={denso || detalhes ? card.title : undefined}
                 className={cn(
                   "text-sm font-medium leading-5 text-text",
-                  denso ? "line-clamp-1 h-5" : "line-clamp-2 h-10",
+                  denso || detalhes ? "line-clamp-1 h-5" : "line-clamp-2 h-10",
                 )}
               >
                 <button
@@ -302,10 +319,17 @@ export function KanbanCard({
             )}
           </div>
 
-          {/* ② valor — altura reservada mesmo sem valor, senão o card encolhe.
+          {detalhes && (
+            <p className="mt-0.5 truncate text-xs leading-4 text-text-muted" title={detalhes} data-testid="card-detalhes">
+              {detalhes}
+            </p>
+          )}
+
+          {/* ② valor — TurboCRM: sem valor, a linha some (o "—" só ocupava espaço).
               `card-valor` é o observável do teste: o MESMO elemento carrega o
               valor único e a mensalidade, para nenhuma tela de teste achar que
               "os dois aparecem" olhando dois lugares diferentes. */}
+          {(value || recorrente) && (
           <p
             data-testid="card-valor"
             className={cn(
@@ -324,8 +348,8 @@ export function KanbanCard({
                 {recorrente}
               </span>
             )}
-            {!value && !recorrente && "—"}
           </p>
+          )}
 
           {/* ③ a linha do agente — um slot, três estados, nunca três blocos. */}
           <div

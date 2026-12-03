@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -205,7 +205,9 @@ describe("ConversationHeader — Fechar e Arquivar por AlertDialog", () => {
     const user = userEvent.setup();
     render(<ConversationHeader conversation={conversa("open")} />);
 
-    await user.click(screen.getByRole("button", { name: "Arquivar" }));
+    // TurboCRM: Arquivar mora no menu "Mais".
+    fireEvent.keyDown(screen.getByTestId("acoes-mais"), { key: "Enter" });
+    await user.click(await screen.findByRole("menuitem", { name: "Arquivar" }));
 
     const dialogo = await screen.findByRole("alertdialog");
     expect(within(dialogo).getByText("Arquivar esta conversa?")).toBeTruthy();
@@ -228,7 +230,9 @@ describe("ConversationHeader — Fechar e Arquivar por AlertDialog", () => {
     const user = userEvent.setup();
     render(<ConversationHeader conversation={conversa("closed")} />);
 
-    await user.click(screen.getByRole("button", { name: "Arquivar" }));
+    // TurboCRM: Arquivar mora no menu "Mais".
+    fireEvent.keyDown(screen.getByTestId("acoes-mais"), { key: "Enter" });
+    await user.click(await screen.findByRole("menuitem", { name: "Arquivar" }));
 
     const dialogo = await screen.findByRole("alertdialog");
     expect(within(dialogo).getByText("Arquivar esta conversa?")).toBeTruthy();

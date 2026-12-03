@@ -30,7 +30,8 @@ interface Props {
  */
 export function ArquivosNoCard({ lead }: Props) {
   const t = useT();
-  const blocos = lead.anexos ?? [];
+  // TurboCRM: no quadro, só o que TEM arquivo; o campo vazio segue visível no dossiê.
+  const blocos = (lead.anexos ?? []).filter((b) => b.total > 0);
   if (blocos.length === 0) return null;
 
   return (

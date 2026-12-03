@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ConversationHeader } from "./ConversationHeader";
@@ -221,7 +221,7 @@ const CENARIOS: Cenario[] = [
     nome: "contato marcado como pessoal — o par inverte",
     contato: { is_personal: true },
     auth: { user: { id: "u1", support: null, is_platform_admin: true } },
-    ancora: "Desmarcar pessoal",
+    ancora: "Assumir",
     esperadas: [
       "Assumir",
       "Transferir",
@@ -269,15 +269,24 @@ function barraDeAcoes(ancora: string): HTMLElement {
   expect(botao, `a âncora "${ancora}" não renderizou um botão`).toBeTruthy();
   const barra = (botao as HTMLElement).parentElement;
   expect(barra, "a barra de ações não renderizou").toBeTruthy();
+  // TurboCRM: os gestos secundários moram no menu "Mais" — abre-o para a varredura.
+  const mais = within(barra as HTMLElement).queryByTestId("acoes-mais");
+  if (mais) fireEvent.keyDown(mais, { key: "Enter" });
   return barra as HTMLElement;
+}
+
+/** Os itens do menu "Mais", que o Radix desenha fora da barra (portal). */
+function itensDoMenu(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("[role=menuitem]"));
 }
 
 /** "Esta ação está alcançável nesta barra?" — por texto (botão) ou por nome acessível (ícone). */
 function naBarra(barra: HTMLElement, rotulo: string): boolean {
   return (
     within(barra).queryAllByText(rotulo).length > 0 ||
-    within(barra).queryByRole("button", { name: rotulo }) !== null ||
-    within(barra).queryByRole("link", { name: rotulo }) !== null
+    within(barra).queryByRole("button", { name: rotulo, hidden: true }) !== null ||
+    within(barra).queryByRole("link", { name: rotulo, hidden: true }) !== null ||
+    itensDoMenu().some((el) => el.textContent?.trim() === rotulo)
   );
 }
 
@@ -319,7 +328,7 @@ describe("#3003 — guia curta: todo botão da barra diz o que faz", () => {
       montar(cenario);
       const barra = barraDeAcoes(cenario.ancora);
 
-      const alvos = Array.from(barra.querySelectorAll<HTMLElement>("button, a[href]"));
+      const alvos = [...Array.from(barra.querySelectorAll<HTMLElement>("button, a[href]")), ...itensDoMenu()];
       expect(alvos.length, "a barra não renderizou botão nenhum").toBeGreaterThan(0);
 
       for (const el of alvos) {
@@ -343,8 +352,8 @@ describe("#3003 — guia curta: todo botão da barra diz o que faz", () => {
   it("a guia não renomeou nenhum botão — o nome acessível continua sendo o rótulo visível", () => {
     montar(CENARIO_MAIS_COMPLETO);
     const barra = barraDeAcoes("Liberar");
-    for (const rotulo of ["Assumir", "Liberar", "Devolver ao automático", "Transferir", "Fechar"]) {
-      const botao = within(barra).getByRole("button", { name: rotulo });
+    for (const rotulo of ["Assumir", "Liberar", "Devolver ao automático", "Fechar"]) {
+      const botao = within(barra).getByRole("button", { name: rotulo, hidden: true });
       expect(botao.textContent?.trim()).toBe(rotulo);
     }
   });

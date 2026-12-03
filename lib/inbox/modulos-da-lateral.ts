@@ -53,6 +53,8 @@ import { z } from "zod";
 
 /**
  * O catálogo, NA ORDEM EM QUE A LATERAL DESENHA HOJE — de cima para baixo.
+ * TurboCRM: o negócio e a atividade sobem para logo abaixo do contato (card do
+ * negócio à moda do Bitrix: etapa, ficha e linha do tempo sem rolar).
  *
  * A ordem desta lista é o padrão do produto, e é por isso que ela é a única
  * fonte: `modulosPadrao()` deriva daqui, e o teste do padrão compara a tela com
@@ -63,6 +65,8 @@ import { z } from "zod";
  */
 export const MODULOS_DA_LATERAL = [
   "contato",
+  "leads",
+  "atividade",
   "tags-do-contato",
   "carteira",
   "anuncio",
@@ -73,10 +77,8 @@ export const MODULOS_DA_LATERAL = [
   "followup",
   "memoria",
   "roteiros",
-  "leads",
   "compras",
   "pedidos",
-  "atividade",
   "acervo",
 ] as const;
 

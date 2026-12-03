@@ -202,6 +202,8 @@ export const customFieldSchema = z.object({
    * `contato`.
    */
   escopo: z.enum(["negocio", "contato"]).optional(),
+  /** TurboCRM: o valor deste campo aparece no card do quadro, sob o título. */
+  no_card: z.boolean().optional(),
   /**
    * QUANDO este campo passa a OBRIGAR (issue #1536).
    *

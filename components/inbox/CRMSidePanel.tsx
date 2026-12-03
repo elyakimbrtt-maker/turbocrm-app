@@ -47,7 +47,7 @@ import { MoveToOtherPipelineDialog } from "@/components/kanban/MoveToOtherPipeli
 import { CustomFieldsEditor, type CustomFieldDef } from "@/components/contacts/CustomFieldsEditor";
 import { useEditLead } from "@/hooks/kanban/useUpdateLead";
 import { useBulkAction } from "@/hooks/kanban/useBulkAction";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { corDaEtapa } from "@/lib/turbocrm/cores-das-etapas";
 import { cn } from "@/lib/utils";
 import { PROXIMO_PASSO_DA_MENSAGEM_NOVA } from "@/lib/atendimento/proximo-passo-padrao";
 import { rotuloParaAEquipe } from "@/lib/contacts/rotulo-do-contato";
@@ -98,7 +98,7 @@ interface LeadRow {
   etapa_nome: string | null;
   stage_id?: string;
   /** As etapas ativas do funil, na ordem do quadro (rota crm-summary). */
-  etapas_do_funil?: Array<{ id: string; name: string; is_won: boolean; is_lost: boolean }>;
+  etapas_do_funil?: Array<{ id: string; name: string; is_won: boolean; is_lost: boolean; color?: string | null }>;
   motivos_de_perda?: string[];
   /**
    * Os atalhos do card do funil deste negócio (#3487) — o MODELO de link, como
@@ -555,23 +555,57 @@ function EtapaDoNegocio({ lead, onMovido }: { lead: LeadRow; onMovido: () => voi
     }
   }
 
+  // TurboCRM — A BARRA DE ETAPAS (à moda do Bitrix): um segmento por etapa
+  // aberta, pintado até a atual; clicar move. Ganho e perda ficam ao lado,
+  // como desfecho, e a perda segue pedindo o motivo.
+  const abertas = etapas.filter((e) => !e.is_won && !e.is_lost);
+  const desfechos = etapas.filter((e) => e.is_won || e.is_lost);
+  const atual = etapas.find((e) => e.id === lead.stage_id);
+  const idxAtual = abertas.findIndex((e) => e.id === lead.stage_id);
+  const corAtual = (atual && corDaEtapa(atual)) ?? "var(--color-accent)";
+
   return (
-    <div className="space-y-1" data-testid="inbox-etapa-do-negocio">
-      <label className="block text-xs font-medium text-text" htmlFor={`etapa-${lead.id}`}>
-        {t("Etapa do funil")}
-      </label>
-      <Select value={lead.stage_id} onValueChange={(v) => void escolher(v)} disabled={mover.isPending}>
-        <SelectTrigger id={`etapa-${lead.id}`} className="h-8 w-full text-xs" data-testid="inbox-etapa-select">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {etapas.map((e) => (
-            <SelectItem key={e.id} value={e.id} className="text-xs">
+    <div className="space-y-1.5" data-testid="inbox-etapa-do-negocio">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="font-medium text-text">{t("Etapa do funil")}</span>
+        <span className="truncate text-text-muted" data-testid="inbox-etapa-atual">{atual?.name}</span>
+      </div>
+      <div className="flex gap-0.5" role="group" aria-label={t("Etapa do funil")}>
+        {abertas.map((e, i) => {
+          const feita = atual?.is_won || (idxAtual >= 0 && i <= idxAtual);
+          return (
+            <button
+              key={e.id}
+              type="button"
+              disabled={mover.isPending}
+              aria-pressed={e.id === lead.stage_id}
+              aria-label={e.name}
+              title={e.name}
+              onClick={() => void escolher(e.id)}
+              className="h-2.5 flex-1 rounded-sm bg-text/10 transition-colors hover:bg-text/25 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+              style={feita ? { backgroundColor: corAtual } : undefined}
+            />
+          );
+        })}
+      </div>
+      {desfechos.length > 0 && (
+        <div className="flex gap-1.5">
+          {desfechos.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              disabled={mover.isPending || e.id === lead.stage_id}
+              onClick={() => void escolher(e.id)}
+              className={cn(
+                "h-7 flex-1 truncate rounded-lg border border-border px-2 text-xs transition-colors hover:bg-text/5 disabled:opacity-60",
+                e.id === lead.stage_id && "font-medium text-text",
+              )}
+            >
               {e.name}
-            </SelectItem>
+            </button>
           ))}
-        </SelectContent>
-      </Select>
+        </div>
+      )}
       <LoseLeadDialog
         open={perdendo}
         onOpenChange={setPerdendo}

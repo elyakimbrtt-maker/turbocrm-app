@@ -231,6 +231,7 @@ export function PipelinePageClient({
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   // TurboCRM: o botão abre o cadastro rápido; o completo fica a um clique.
   const [rapidoOpen, setRapidoOpen] = useState(false);
+  const [etapaDoRapido, setEtapaDoRapido] = useState<string | null>(null);
   /**
    * A densidade dos cards do quadro (issue #3461, item 2). Preferência de quem
    * olha, gravada no navegador — ver `useDensidadeDoQuadro` para por que não é
@@ -492,7 +493,10 @@ export function PipelinePageClient({
           </Button>
           {!arquivado && (
             <Button
-              onClick={() => setRapidoOpen(true)}
+              onClick={() => {
+                setEtapaDoRapido(null);
+                setRapidoOpen(true);
+              }}
               disabled={etapasIniciais.length === 0}
               className="shrink-0 max-sm:fixed max-sm:right-4 max-sm:bottom-24 max-sm:z-40 max-sm:h-14 max-sm:w-14 max-sm:rounded-full max-sm:p-0 max-sm:shadow-lg"
             >
@@ -520,6 +524,7 @@ export function PipelinePageClient({
           onOpenChange={setRapidoOpen}
           pipelineId={pipelineId}
           stages={data?.stages ?? etapasIniciais}
+          etapaId={etapaDoRapido}
           onCadastroCompleto={() => setNewOpen(true)}
         />
       )}
@@ -606,6 +611,10 @@ export function PipelinePageClient({
           podeRenomearEtapa={!arquivado && ROLE_RANK[role] >= ROLE_RANK.manager}
           denso={cardsCompactos}
           somenteLeitura={arquivado}
+          onNovoNaEtapa={(stageId) => {
+            setEtapaDoRapido(stageId);
+            setRapidoOpen(true);
+          }}
         />
       )}
       {!arquivado && (

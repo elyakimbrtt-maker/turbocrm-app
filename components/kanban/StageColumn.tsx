@@ -5,6 +5,8 @@ import { useT } from "@/hooks/i18n/useT";
 import { cn } from "@/lib/utils";
 import type { Lead } from "@/lib/types/leads";
 import type { Stage } from "@/lib/kanban/types";
+import type { CustomFieldDef } from "@/lib/schemas/settings";
+import { Plus } from "@/lib/ui/icons";
 import { buildCardInput } from "@/lib/kanban/card-state";
 import { intervaloDaColuna } from "@/lib/kanban/selecao";
 import { formatSomaPorMoeda, formatValorDoNegocio, MOEDA_PADRAO, somaPorMoeda } from "@/lib/money";
@@ -52,6 +54,10 @@ interface StageColumnProps {
    * escrita) e sem abrir o dossiê, que tem ações próprias.
    */
   somenteLeitura?: boolean;
+  /** TurboCRM: campos do funil marcados `no_card`, mostrados sob o título do card. */
+  camposNoCard?: CustomFieldDef[];
+  /** TurboCRM: abre o cadastro rápido já nesta etapa. */
+  onNovo?: () => void;
 }
 
 export function StageColumn({
@@ -73,6 +79,8 @@ export function StageColumn({
   onTrocarCor,
   denso = false,
   somenteLeitura = false,
+  camposNoCard,
+  onNovo,
 }: StageColumnProps) {
   const t = useT();
   // O TOTAL É POR MOEDA (#1531). Antes ele somava todos os `value_cents` e
@@ -191,7 +199,9 @@ export function StageColumn({
         className="tcrm-cabecalho-coluna sticky top-0 z-10 -mx-px -mt-px rounded-t-[1.5rem] border-x border-t"
         data-cabecalho-da-etapa
       >
-        <div className="rounded-t-[1.5rem]">
+        <div className="overflow-hidden rounded-t-[1.5rem]">
+          {/* TurboCRM: a faixa da cor da etapa, como no Bitrix — reconhece a etapa antes de ler o nome. */}
+          <span aria-hidden className="block h-1 w-full" style={{ backgroundColor: "var(--cor-etapa)" }} />
           <div className="group/etapa flex items-center gap-2 px-4 pt-3.5 pb-2.5">
             {/* "Selecionar a etapa inteira" é o gesto que faz a ação em lote valer a
             pena: sem ele, mover trinta cards deixa de ser trinta arrastes e vira
@@ -257,6 +267,17 @@ export function StageColumn({
             <span className="tcrm-contador-etapa rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums">
               {selecionadosAqui > 0 ? `${selecionadosAqui}/${leads.length}` : leads.length}
             </span>
+            {onNovo && !somenteLeitura && !stage.is_won && !stage.is_lost && (
+              <button
+                type="button"
+                onClick={onNovo}
+                aria-label={`${t("Novo negócio em")} ${stage.name}`}
+                title={t("Novo negócio nesta etapa")}
+                className="-mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-text/5 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Plus size={16} aria-hidden />
+              </button>
+            )}
           </div>
 
           {temTotal && (
@@ -305,6 +326,7 @@ export function StageColumn({
                 onMoverPara={onMoverPara}
                 denso={denso}
                 somenteLeitura={somenteLeitura}
+                camposNoCard={camposNoCard}
               />
             ))}
             {provided.placeholder}
