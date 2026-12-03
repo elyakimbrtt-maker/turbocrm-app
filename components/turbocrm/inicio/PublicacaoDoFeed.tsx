@@ -224,7 +224,7 @@ export function PublicacaoDoFeed({ post, indice }: { post: PostDoFeed; indice: n
   const venda = post.kind === "venda";
   const noticias = post.autor ? null : lerPost(post.body);
   const robo = noticias !== null;
-  const nome = post.autor?.nome ?? (robo ? t("Robô de notícias") : t("Alguém da equipe"));
+  const nome = post.autor?.nome ?? (robo ? t("Turbo Informa") : t("Alguém da equipe"));
 
   return (
     <article

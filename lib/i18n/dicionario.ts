@@ -19301,7 +19301,7 @@ export const DICIONARIO: Traducoes = {
     es: "El sector no existe en esta organización.",
   },
   // TurboCRM: o robô de notícias do feed da página Início.
-  "Robô de notícias": { es: "Robot de noticias" },
+  "Turbo Informa": { es: "Turbo Informa" },
   "Notícias do dia": { es: "Noticias del día" },
   "Ver notícia": { es: "Ver noticia" },
   "Notícia": { es: "Noticia" },

@@ -856,6 +856,33 @@ type CategoriaDeHost =
 type EntradaDeHost = { categoria: CategoriaDeHost; motivo: string };
 
 const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
+  // ── TurboCRM: Instagram direto e o Turbo Informa (robô de notícias do feed) ──
+  "graph.instagram.com": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "API Graph oficial do Instagram: o canal Instagram direto (`lib/channels/instagram/api.ts`) envia mensagens e renova o token por ela.",
+  },
+  "www.motoo.com.br": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "RSS público do portal de motos que o Turbo Informa lê (`lib/turbocrm/noticias.ts`): o servidor baixa o feed para montar o post do dia.",
+  },
+  "motociclismoonline.com.br": {
+    categoria: "FORNECEDOR",
+    motivo: "RSS público do portal de motos que o Turbo Informa lê (`lib/turbocrm/noticias.ts`).",
+  },
+  "g1.globo.com": {
+    categoria: "FORNECEDOR",
+    motivo: "RSS público (carros e economia) que o Turbo Informa lê (`lib/turbocrm/noticias.ts`).",
+  },
+  "www.infomoney.com.br": {
+    categoria: "FORNECEDOR",
+    motivo: "RSS público de economia que o Turbo Informa lê (`lib/turbocrm/noticias.ts`).",
+  },
+  "agenciabrasil.ebc.com.br": {
+    categoria: "FORNECEDOR",
+    motivo: "RSS público de economia (Agência Brasil, licença CC BY) que o Turbo Informa lê (`lib/turbocrm/noticias.ts`).",
+  },
   "chatgpt.com": {
     categoria: "CONSOLE",
     motivo:
