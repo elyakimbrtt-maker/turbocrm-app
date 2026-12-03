@@ -1,20 +1,21 @@
 /**
- * /app/manual — o manual de atendimento da loja. Todo membro lê; a seção
- * marcada `so_gestor` a própria RLS esconde de quem não é gestor.
+ * /app/workshop — o Workshop da loja: baralhos de flashcards sobre como ela
+ * vende, tirados das conversas reais. Todo membro joga; o baralho marcado
+ * `so_gestor` a própria RLS esconde de quem não é gestor.
  */
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaPagina } from "@/components/turbocrm/CabecalhoDaPagina";
-import { ManualDeAtendimento } from "@/components/turbocrm/manual/ManualDeAtendimento";
+import { Workshop } from "@/components/turbocrm/workshop/Workshop";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
 import type { SecaoDoManual } from "@/lib/turbocrm/manual";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Manual de atendimento" };
+export const metadata: Metadata = { title: "Workshop" };
 
-export default async function ManualPage() {
+export default async function WorkshopPage() {
   const user = await requireAuth();
   const org = await resolveActiveOrg(user);
   if (!org) redirect("/app/inbox");
@@ -30,12 +31,12 @@ export default async function ManualPage() {
     <div className="flex flex-col gap-2">
       <div className="mx-auto w-full max-w-6xl">
         <CabecalhoDaPagina
-          titulo="Manual de atendimento"
-          descricao="Como a loja atende, o que o cliente pergunta e o que funciona — tirado das conversas reais."
+          titulo="Workshop"
+          descricao="Cartas rápidas sobre como a Moto Line vende, tiradas das conversas reais. Abra um baralho, vire a carta e suba de nível."
           secao="Equipe"
         />
       </div>
-      <ManualDeAtendimento secoes={(data ?? []) as SecaoDoManual[]} />
+      <Workshop secoes={(data ?? []) as SecaoDoManual[]} />
     </div>
   );
 }

@@ -911,3 +911,83 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
     display: none !important;
   }
 }
+
+/* ---- Workshop: baralhos de flashcards ---- */
+.tcrm-baralho {
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+.tcrm-baralho:active {
+  transform: scale(0.98);
+}
+.tcrm-baralho[data-completo="true"] {
+  border-color: color-mix(in oklab, rgb(16 185 129) 45%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tcrm-baralho:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--color-accent, currentColor) 45%, transparent);
+    box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-accent, black) 45%, transparent);
+  }
+}
+.tcrm-barra-xp {
+  transition: width 500ms var(--ease-out-slow);
+}
+.tcrm-mesa {
+  animation: tcrm-mesa-entra 200ms var(--ease-out);
+}
+@keyframes tcrm-mesa-entra {
+  from {
+    opacity: 0;
+  }
+}
+.tcrm-carta {
+  perspective: 1400px;
+}
+.tcrm-carta-interna {
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--ease-out-slow);
+}
+.tcrm-carta-interna[data-virada="true"] {
+  transform: rotateY(180deg);
+}
+.tcrm-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.6);
+}
+.tcrm-verso {
+  transform: rotateY(180deg);
+}
+.tcrm-segmento {
+  background: rgb(255 255 255 / 0.18);
+  transition: background-color 240ms var(--ease-out);
+}
+.tcrm-segmento[data-estado="atual"] {
+  background: rgb(255 255 255 / 0.7);
+}
+.tcrm-segmento[data-estado="feita"] {
+  background: rgb(16 185 129);
+}
+.tcrm-fim-do-baralho {
+  animation: tcrm-fim-entra 420ms var(--ease-out-slow);
+}
+@keyframes tcrm-fim-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcrm-carta-interna,
+  .tcrm-barra-xp,
+  .tcrm-baralho {
+    transition: none;
+  }
+  .tcrm-mesa,
+  .tcrm-fim-do-baralho {
+    animation: none;
+  }
+}

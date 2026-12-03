@@ -71,12 +71,12 @@ interface GrupoTurbo {
 /** A ordem e os nomes do Figma. Cada `href` é uma tela que já existe. */
 const GRUPOS_TURBO: GrupoTurbo[] = [
   {
-    // Início (feed + ranking) e o manual de atendimento são de todos: vendedor e gestor.
+    // Início (feed + ranking) e o Workshop são de todos: vendedor e gestor.
     id: "inicio",
     rotulo: "Equipe",
     itens: [
       { href: "/app/inicio", rotulo: "Início", icone: House, sempre: true },
-      { href: "/app/manual", rotulo: "Manual de atendimento", icone: BookOpen, sempre: true },
+      { href: "/app/workshop", rotulo: "Workshop", icone: BookOpen, sempre: true },
     ],
   },
   {
