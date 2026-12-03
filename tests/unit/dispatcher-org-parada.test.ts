@@ -27,6 +27,7 @@ import { ensureHandlersRegistered } from "@/lib/event-log/register-handlers";
 import { pinoReintentoHandler } from "@/lib/channels/zernio/pino-reintento.handler";
 import { automationRulesHandler } from "@/lib/automation/engine.handler";
 import { campanhaRespostaHandler } from "@/lib/campanhas/resposta.handler";
+import { fichaDoClienteHandler } from "@/lib/turbocrm/ficha-do-cliente.handler";
 import { cobrancaSinalHandler } from "@/lib/cobranca/sinal.handler";
 import { conversaoDeVendaHandler } from "@/lib/conversoes/envio.handler";
 import { conversaoDeQualificacaoHandler } from "@/lib/conversoes/qualificacao.handler";
@@ -61,6 +62,7 @@ import { ragIndexerHandler } from "@/workers/rag-indexer.handler";
 const RODA: EventHandler[] = [
   followupReactivityHandler,
   campanhaRespostaHandler,
+  fichaDoClienteHandler,
   avisoDeEtapaHandler,
   casoNaCentralHandler,
   comandaDoGanhoHandler,
