@@ -236,7 +236,13 @@ export function PublicacaoDoFeed({ post, indice }: { post: PostDoFeed; indice: n
       style={{ ["--i" as string]: Math.min(indice, 6) }}
     >
       <header className="flex items-start gap-3">
-        <Rosto pessoa={post.autor} />
+        {robo ? (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-lg" aria-hidden>
+            📰
+          </span>
+        ) : (
+          <Rosto pessoa={post.autor} />
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{nome}</p>
           <p className="flex items-center gap-1.5 text-xs text-text-muted">
