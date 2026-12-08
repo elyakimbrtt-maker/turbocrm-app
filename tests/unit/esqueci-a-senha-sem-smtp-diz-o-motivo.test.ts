@@ -57,6 +57,7 @@ const estado = {
   banco: { data: null, error: null } as RespostaBanco,
   envSmtpHost: "",
   envSmtpFrom: "",
+  resend: false,
   limitado: false,
   resposta: { error: null } as RespostaGoTrue,
   chamouGoTrue: 0,
@@ -93,6 +94,7 @@ vi.mock("@/lib/supabase/admin", () => ({
     }),
   }),
 }));
+vi.mock("@/lib/email/resend", () => ({ isEmailConfigured: async () => estado.resend }));
 vi.mock("@/lib/webhooks/secrets", () => ({
   decryptWebhookSecret: async () => "",
   encryptWebhookSecret: async () => "",
@@ -127,6 +129,7 @@ beforeEach(() => {
   estado.banco = { data: null, error: null };
   estado.envSmtpHost = "";
   estado.envSmtpFrom = "";
+  estado.resend = false;
   estado.limitado = false;
   estado.resposta = { error: null };
   estado.chamouGoTrue = 0;
@@ -160,6 +163,15 @@ describe("single-server SEM SMTP no CRM", () => {
 
     expect(r).toEqual({ ok: false, error: "smtp_not_configured" });
     expect(estado.chamouGoTrue).toBe(0);
+  });
+
+  it("só a Resend, sem SMTP: envia — o kit a leva ao serviço de login", async () => {
+    estado.resend = true;
+
+    const r = await requestPasswordReset({ email: EMAIL });
+
+    expect(r).toEqual({ ok: true });
+    expect(estado.chamouGoTrue).toBe(1);
   });
 
   it("a catraca continua vencendo a mensagem nova", async () => {
