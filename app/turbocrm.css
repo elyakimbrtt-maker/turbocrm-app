@@ -397,7 +397,8 @@ body:where([data-theme="dark"] *) {
   isolation: isolate;
 }
 html[data-theme="dark"][data-fundo="luz"] .tcrm-casca::before,
-html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
+html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before,
+html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   content: "";
   position: fixed;
   inset: -24px;
@@ -416,6 +417,11 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
   background-image:
     linear-gradient(180deg, rgb(6 7 9 / 0.62) 0%, rgb(6 7 9 / 0.78) 100%),
     url("/turbocrm/fundos/onda.webp");
+}
+html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
+  background-image:
+    linear-gradient(180deg, rgb(6 7 9 / 0.62) 0%, rgb(6 7 9 / 0.78) 100%),
+    var(--tcrm-fundo-proprio);
 }
 @media (prefers-reduced-transparency: reduce) {
   .tcrm-casca::before {

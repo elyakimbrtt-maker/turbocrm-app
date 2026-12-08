@@ -2121,10 +2121,6 @@ export const DICIONARIO: Traducoes = {
   "Nome completo": { es: "Nombre completo" },
   "Trocar email — em breve.": { es: "Cambiar email — próximamente." },
   "Fuso horário": { es: "Zona horaria" },
-  "Avatar URL": { es: "URL de avatar" },
-  "Upload de arquivo — em breve. Cole uma URL pública.": {
-    es: "La carga de archivos llegará pronto. Pega una URL pública.",
-  },
   "Nome de exibição": { es: "Nombre para mostrar" },
   "Razão social": { es: "Razón social" },
   // Os rótulos da EMPRESA vêm do perfil do país (#1946, item 4): estes dois são
@@ -19359,6 +19355,21 @@ export const DICIONARIO: Traducoes = {
   "baralhos completos": { es: "mazos completos" },
   "Baralhos do workshop": { es: "Mazos del workshop" },
   "Completo": { es: "Completo" },
+  // TurboCRM — foto de perfil e plano de fundo próprio
+  "Foto de perfil": { es: "Foto de perfil" },
+  "Escolher foto": { es: "Elegir foto" },
+  "Remover foto": { es: "Quitar foto" },
+  "Foto atualizada.": { es: "Foto actualizada." },
+  "Foto removida.": { es: "Foto quitada." },
+  "Não foi possível ler essa imagem. Use uma foto JPG ou PNG.": { es: "No se pudo leer esa imagen. Usa una foto JPG o PNG." },
+  "Não foi possível enviar a foto.": { es: "No se pudo enviar la foto." },
+  "Não foi possível salvar a foto.": { es: "No se pudo guardar la foto." },
+  "Envie uma foto JPG ou PNG.": { es: "Envía una foto JPG o PNG." },
+  "A foto precisa ter até 512 KB.": { es: "La foto debe tener hasta 512 KB." },
+  "Muitas trocas de foto seguidas. Tente em alguns minutos.": { es: "Demasiados cambios de foto seguidos. Inténtalo en unos minutos." },
+  "Imagem grande demais para guardar neste aparelho.": { es: "Imagen demasiado grande para guardar en este equipo." },
+  "Minha imagem (clique de novo para trocar)": { es: "Mi imagen (haz clic otra vez para cambiarla)" },
+  "Enviar minha imagem": { es: "Enviar mi imagen" },
 };
 
 /**

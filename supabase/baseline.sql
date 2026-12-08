@@ -71826,3 +71826,11 @@ revoke insert, update, delete, truncate on public.turbocrm_manual_secoes from an
 revoke all on public.turbocrm_manual_secoes from anon;
 
 notify pgrst, 'reload schema';
+
+-- ---- TurboCRM: foto de perfil (migration 9909) ----
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('user-avatars', 'user-avatars', true, 524288, array['image/png', 'image/jpeg'])
+on conflict (id) do update
+  set public             = excluded.public,
+      file_size_limit    = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;

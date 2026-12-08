@@ -111,7 +111,7 @@ export function UserMenu({
                   <ThemeToggle />
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+              <div className="flex flex-col gap-1.5 px-2 py-1.5">
                 <span className="text-xs text-muted-foreground">{t("Papel de parede")}</span>
                 <SeletorDeFundo />
               </div>
