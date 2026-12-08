@@ -17,7 +17,7 @@ import { SeletorDeFundo } from "@/components/turbocrm/SeletorDeFundo";
 import { useT } from "@/hooks/i18n/useT";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CaretUpDown, SignOut, ShieldCheck } from "@/lib/ui/icons";
+import { CaretUpDown, SignOut, ShieldCheck, UserCircle } from "@/lib/ui/icons";
 import { rotuloDoPapel } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
 
@@ -118,6 +118,11 @@ export function UserMenu({
               <DropdownMenuSeparator />
             </>
           )}
+          <DropdownMenuItem onClick={() => router.push("/app/settings/profile")}>
+            <UserCircle size={16} className="mr-2" aria-hidden />
+            {t("Meu perfil e foto")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {/*
             A PORTA DO MODO ADMINISTRADOR.
 

@@ -19358,6 +19358,7 @@ export const DICIONARIO: Traducoes = {
   // TurboCRM — foto de perfil e plano de fundo próprio
   "Foto de perfil": { es: "Foto de perfil" },
   "Escolher foto": { es: "Elegir foto" },
+  "Meu perfil e foto": { es: "Mi perfil y foto" },
   "Remover foto": { es: "Quitar foto" },
   "Foto atualizada.": { es: "Foto actualizada." },
   "Foto removida.": { es: "Foto quitada." },
