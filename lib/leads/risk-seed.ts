@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { classifyRisk, resolveStageWindow, type RiskBucket } from "@/lib/leads/risk-radar";
 import { sinceDoBucket } from "@/lib/leads/risk-since";
+import { buscaEmLotes } from "@/lib/supabase/em-lotes";
+import { lerPaginado } from "@/lib/supabase/pagina";
 
 /**
  * A ESTREIA do estado de risco: grava o que JÁ existe, sem mentir sobre quando
@@ -105,13 +107,17 @@ async function coletaEClassifica(
   organizationId: string,
   now: Date,
 ): Promise<{ estados: EstadoCalculado[]; semRelogio: number }> {
-  const { data: leadRows, error: leadErr } = await admin
-    .from("crm_leads")
-    .select("id, stage_id, contact_id, last_activity_at, created_at")
-    .eq("organization_id", organizationId)
-    .eq("status", "open");
-  if (leadErr) throw new Error(`seed de risco: ${leadErr.message}`);
-  const leads = (leadRows ?? []) as LeadRow[];
+  const { linhas: leads, erro: leadErr } = await lerPaginado<LeadRow>((inicio, fim, contar) =>
+    admin
+      .from("crm_leads")
+      .select("id, stage_id, contact_id, last_activity_at, created_at", contar ? { count: "exact" } : {})
+      .eq("organization_id", organizationId)
+      .eq("status", "open")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(inicio, fim),
+  );
+  if (leadErr) throw new Error(`seed de risco: ${leadErr}`);
 
   const stageIds = [...new Set(leads.map((l) => l.stage_id).filter(Boolean))];
   const janelaPorEstagio = new Map<string, ReturnType<typeof resolveStageWindow>>();
@@ -132,15 +138,21 @@ async function coletaEClassifica(
   const contactIds = [...new Set(leads.map((l) => l.contact_id).filter((c): c is string => !!c))];
   const followupPorContato = new Set<string>();
   if (contactIds.length > 0) {
-    const { data: jobs } = await admin
-      .from("cron_jobs")
-      .select("contact_id")
-      .eq("organization_id", organizationId)
-      .eq("kind", "at")
-      .eq("enabled", true)
-      .gt("next_run_at", now.toISOString())
-      .in("contact_id", contactIds);
-    for (const j of (jobs ?? []) as Array<{ contact_id: string }>) {
+    const { data: jobs, error: jobsErr } = await buscaEmLotes<{ contact_id: string }>(
+      contactIds,
+      (lote) =>
+        admin
+          .from("cron_jobs")
+          .select("contact_id")
+          .eq("organization_id", organizationId)
+          .eq("kind", "at")
+          .eq("enabled", true)
+          .gt("next_run_at", now.toISOString())
+          .in("contact_id", lote),
+    );
+    // Sem esta leitura, quem tem retorno agendado viraria "abandonado" na tela.
+    if (jobsErr) throw new Error(`seed de risco (follow-ups): ${jobsErr.message}`);
+    for (const j of jobs) {
       followupPorContato.add(j.contact_id);
     }
   }
