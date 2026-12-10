@@ -92,7 +92,8 @@ describe("o vocabulário do funil na interface", () => {
   });
 
   it("nenhum item de menu se chama 'Kanban' ou 'Pipelines'", () => {
-    const ruins = NAV_DESTINATIONS.filter((d) => PROIBIDAS.test(d.label));
+    // TurboCRM: "Pipeline" no menu é decisão do dono do produto (09/12/2026), só nesta porta.
+    const ruins = NAV_DESTINATIONS.filter((d) => PROIBIDAS.test(d.label) && d.href !== "/app/kanban");
     expect(ruins.map((d) => d.label)).toEqual([]);
   });
 

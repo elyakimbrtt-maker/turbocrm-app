@@ -4,10 +4,10 @@ import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { useQueryClient } from "@tanstack/react-query";
 import { useT } from "@/hooks/i18n/useT";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { chaveDoQuadro, useBoard } from "@/hooks/kanban/useBoard";
 import { useMoveCard, type MoveArgs, type RecusaDeCampos, type RetomadaPendente } from "@/hooks/kanban/useMoveCard";
 import { useRenameStage } from "@/hooks/kanban/useRenameStage";
+import { BoardSkeleton } from "./BoardSkeleton";
 import { CamposObrigatoriosDialog } from "./CamposObrigatoriosDialog";
 import { LoseLeadDialog } from "./LoseLeadDialog";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
@@ -26,6 +26,11 @@ import { atalhosDoFunil } from "@/lib/leads/atalhos-do-card";
 import { camposPorEscopo, camposDoFunil } from "@/lib/leads/campos-do-funil";
 
 interface KanbanBoardProps {
+  /**
+   * TurboCRM: com filtro ativo, só as etapas que têm resultado — senão a tela abre
+   * em colunas vazias e parece que nada foi achado. "Mover para" segue com todas.
+   */
+  ocultarVazias?: boolean;
   pipelineId: string;
   /** Optional override: if provided, skips internal useBoard fetch. */
   stages?: Stage[];
@@ -80,24 +85,6 @@ function groupLeadsByStage(stages: Stage[], leads: Lead[]): Map<string, Lead[]> 
   return map;
 }
 
-function BoardSkeleton() {
-  return (
-    <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4">
-      {[0, 1, 2].map((c) => (
-        <div
-          key={c}
-          className="flex w-80 shrink-0 flex-col gap-2 rounded-lg border border-border bg-surface-elevated/40 p-3"
-        >
-          <Skeleton className="h-5 w-32" />
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 w-full animate-pulse" />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function KanbanBoard({
   pipelineId,
   stages: stagesProp,
@@ -111,6 +98,7 @@ export function KanbanBoard({
   podeRenomearEtapa = false,
   denso = false,
   somenteLeitura = false,
+  ocultarVazias = false,
 }: KanbanBoardProps) {
   const t = useT();
   const useExternal = stagesProp !== undefined && leadsProp !== undefined;
@@ -354,6 +342,14 @@ export function KanbanBoard({
     return null;
   }
 
+  if (ocultarVazias && data.leads.length === 0) {
+    return (
+      <p className="rounded-lg border p-6 text-center text-sm text-text-muted">
+        {t("Nenhum negócio com este filtro.")}
+      </p>
+    );
+  }
+
   if (data.stages.length === 0) {
     return (
       <Card className="m-4 p-6 text-sm text-text-muted">
@@ -397,7 +393,9 @@ export function KanbanBoard({
           className="flex min-h-full w-max items-stretch gap-3"
           data-faixa-das-etapas
         >
-          {data.stages.map((stage) => (
+          {data.stages
+            .filter((stage) => !ocultarVazias || (grouped.get(stage.id)?.length ?? 0) > 0)
+            .map((stage) => (
             <StageColumn
               key={stage.id}
               stage={stage}

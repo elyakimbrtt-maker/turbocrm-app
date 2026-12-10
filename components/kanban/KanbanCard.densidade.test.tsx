@@ -150,8 +150,8 @@ describe("card compacto × confortável (#3461, item 2)", () => {
     // Valor e dono continuam no card.
     expect(within(cartao).getByText(/2\.500/)).toBeInTheDocument();
     expect(within(cartao).getByText(/Marcos/)).toBeInTheDocument();
-    // E o tempo na etapa também.
-    expect(within(cartao).getByText(/Negociação/)).toBeInTheDocument();
+    // E o tempo na etapa também (TurboCRM: o nome da etapa fica no `title`, a coluna já o diz).
+    expect(within(cartao).getByTitle(/Negociação/)).toBeInTheDocument();
   });
 
   it("o compacto tira do card a conversa e o contato — e é isto que o PR declara", () => {

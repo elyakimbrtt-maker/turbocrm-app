@@ -35,7 +35,6 @@ export default async function InicioPage() {
         <CabecalhoDaPagina
           titulo={primeiroNome ? `${saudacao}, ${primeiroNome}` : saudacao}
           descricao="O que está acontecendo na loja hoje."
-          secao="Equipe"
         />
       </div>
       <PaginaInicial />

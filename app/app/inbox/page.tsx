@@ -76,13 +76,10 @@ export default async function InboxPage({
   // na conta da grade por `--tcrm-cabecalho` (app/turbocrm.css).
   return (
     <div className="tcrm-inbox">
-      <div className="hidden h-20 md:block">
+      <div className="hidden md:block">
         <CabecalhoDaPagina
           titulo="Inbox"
-          descricao="Cada conversa, uma nova oportunidade."
           contagem={<ContagemDeConversas />}
-          secao="Atendimento"
-          iconeDaSecao="headset"
         />
       </div>
       <InboxLayout

@@ -59,7 +59,7 @@ export function NovaPublicacao() {
   }
 
   return (
-    <section className="tcrm-cartao-inicio rounded-[1.75rem] border p-4" aria-label={t("Nova publicação")}>
+    <section className="tcrm-cartao-inicio rounded-xl border p-4" aria-label={t("Nova publicação")}>
       <div className="flex gap-3">
         <Avatar className="h-10 w-10 shrink-0">
           {user.avatar_url ? <AvatarImage src={user.avatar_url} alt="" /> : null}

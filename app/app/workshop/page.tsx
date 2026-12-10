@@ -33,7 +33,6 @@ export default async function WorkshopPage() {
         <CabecalhoDaPagina
           titulo="Workshop"
           descricao="Cartas rápidas sobre como a Moto Line vende, tiradas das conversas reais. Abra um baralho, vire a carta e marque o que você já domina."
-          secao="Equipe"
         />
       </div>
       <Workshop secoes={(data ?? []) as SecaoDoManual[]} />

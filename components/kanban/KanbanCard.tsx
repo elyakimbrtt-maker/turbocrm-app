@@ -204,11 +204,10 @@ export function KanbanCard({
           // `data-densidade` é o observável da densidade: o teste de tela mede
           // o card, não o estado do React.
           data-densidade={denso ? "compacta" : "confortavel"}
-          // TurboCRM: `--i` escalona a entrada em cascata (ver `.tcrm-card`).
-          style={{ ...provided.draggableProps.style, ["--i" as string]: Math.min(index, 12) }}
+          style={provided.draggableProps.style}
           className={cn(
-            "tcrm-card group relative overflow-hidden rounded-2xl border",
-            denso ? "py-1.5 pl-3 pr-2" : "py-3 pl-4 pr-3",
+            "tcrm-card group relative overflow-hidden rounded-lg border",
+            denso ? "py-1.5 pl-3 pr-2" : "p-3",
             snapshot.isDragging && "rotate-1 shadow-md ring-1 ring-accent/40",
             isSelected && "ring-2 ring-accent",
           )}
@@ -231,7 +230,7 @@ export function KanbanCard({
           <span
             aria-hidden
             className={cn(
-              "absolute inset-y-2.5 left-1.5 w-1 rounded-full",
+              "absolute inset-y-2 left-0 w-0.5 rounded-full",
               state.border === "accent" && "bg-accent",
               state.border === "warning" && "bg-warning",
               state.border === "neutral" && "tcrm-barra-da-etapa",
@@ -491,11 +490,15 @@ export function KanbanCard({
               />
               <TarefasNoCard tarefas={lead.tarefas} />
             </div>
-            <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-text-muted">
-              {state.showStageAge && age
-                ? `${age} ${t("em")} ${card.stageName}`
-                : `${t("em")} ${card.stageName}`}
-            </span>
+            {/* A coluna já diz a etapa: aqui só o tempo parado nela. */}
+            {state.showStageAge && age ? (
+              <span
+                className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-text-muted"
+                title={`${age} ${t("em")} ${card.stageName}`}
+              >
+                {age}
+              </span>
+            ) : null}
           </div>
         </div>
       )}

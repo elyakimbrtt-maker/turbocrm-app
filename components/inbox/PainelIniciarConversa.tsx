@@ -384,10 +384,11 @@ export function BotaoIniciarConversa() {
 
   return (
     <>
-      <div className="px-5 pt-4">
+      <div className="px-3 pt-3">
         <Button
           type="button"
-          className="h-11 w-full justify-center gap-2 rounded-full lg:h-11"
+          variant="outline"
+          className="h-9 w-full justify-center gap-2"
           onClick={() => setAberto(true)}
         >
           <PlusCircle size={18} weight="regular" aria-hidden />

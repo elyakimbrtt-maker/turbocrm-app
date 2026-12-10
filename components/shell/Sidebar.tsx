@@ -24,6 +24,8 @@ interface SidebarContentProps {
   collapsed: boolean;
   showCollapseControl?: boolean;
   onNavigate?: () => void;
+  /** TurboCRM: quem desenha a largura troca o estado na hora do clique. */
+  onToggle?: () => void;
 }
 
 /**
@@ -529,7 +531,9 @@ export function SidebarContent(props: SidebarContentProps) {
   return <MenuTurbo {...props} />;
 }
 
-export function Sidebar({ collapsed }: { collapsed: boolean }) {
+export function Sidebar({ collapsed: doCookie }: { collapsed: boolean }) {
+  // TurboCRM: o menu responde no clique; o cookie é gravado depois, sem a tela esperar.
+  const [collapsed, setCollapsed] = useState(doCookie);
   return (
     <aside
       className={cn(
@@ -568,14 +572,19 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         // `duration-base` em vez do `duration-200` literal: 200ms é o mesmo
         // número, mas vindo de `--duration-base`. A Lei de movimento fecha a
         // tabela de durações, e número solto é o que a faz apodrecer.
-        // TurboCRM: o menu flutua — um cartão de vidro arredondado com folga
-        // de 16px da borda (Figma "Navegação flutuante").
-        "sticky top-[var(--faixas-de-cima,0px)] z-30 flex h-[calc(100dvh-var(--faixas-de-cima,0px))] shrink-0 flex-col p-4 pr-0 transition-[width] duration-base",
-        collapsed ? "w-[6.5rem]" : "w-[17.75rem]",
+        // TurboCRM: menu rente à borda, separado só por uma linha.
+        "sticky top-[var(--faixas-de-cima,0px)] z-30 flex h-[calc(100dvh-var(--faixas-de-cima,0px))] shrink-0 flex-col transition-[width] duration-base ease-out",
+        collapsed ? "w-16" : "w-60",
       )}
     >
-      <div className="tcrm-vidro-barra tcrm-menu-flutuante flex h-full min-h-0 flex-col rounded-[1.75rem] border">
-        <SidebarContent collapsed={collapsed} />
+      <div className="tcrm-vidro-barra tcrm-menu-flutuante flex h-full min-h-0 flex-col border-r">
+        <SidebarContent
+          collapsed={collapsed}
+          onToggle={() => {
+            setCollapsed(!collapsed);
+            void toggleSidebar(collapsed).catch(() => undefined);
+          }}
+        />
       </div>
     </aside>
   );

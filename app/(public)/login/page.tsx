@@ -44,8 +44,8 @@ export default async function LoginPage({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-[1.75rem] font-semibold tracking-tight">{t("Acesse sua conta")}</h1>
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-semibold">{t("Acesse sua conta")}</h1>
         <p className="sr-only">{marca.nome}</p>
       </div>
       {reset === "success" && (

@@ -180,7 +180,7 @@ export function StageColumn({
         coluna de etapa não vira painel. De `md` para cima volta o `w-80` de
         sempre, onde a graça é justamente ver várias etapas ao mesmo tempo.
       */
-      className="tcrm-coluna flex min-h-full w-[85vw] max-w-72 shrink-0 snap-center flex-col rounded-[1.5rem] border md:w-72"
+      className="tcrm-coluna flex min-h-full w-[85vw] max-w-72 shrink-0 snap-center flex-col rounded-xl border md:w-72"
       style={corDaColuna}
       data-etapa-do-quadro={stage.id}
     >
@@ -196,13 +196,11 @@ export function StageColumn({
           lados), o contorno de cima cobre exatamente a borda da coluna e viaja
           junto com o cabeçalho preso. */}
       <div
-        className="tcrm-cabecalho-coluna sticky top-0 z-10 -mx-px -mt-px rounded-t-[1.5rem] border-x border-t"
+        className="tcrm-cabecalho-coluna sticky top-0 z-10 -mx-px -mt-px rounded-t-xl border-x border-t"
         data-cabecalho-da-etapa
       >
-        <div className="overflow-hidden rounded-t-[1.5rem]">
-          {/* TurboCRM: a faixa da cor da etapa, como no Bitrix — reconhece a etapa antes de ler o nome. */}
-          <span aria-hidden className="block h-1 w-full" style={{ backgroundColor: "var(--cor-etapa)" }} />
-          <div className="group/etapa flex items-center gap-2 px-4 pt-3.5 pb-2.5">
+        <div className="overflow-hidden rounded-t-xl">
+          <div className="group/etapa flex items-center gap-2 px-3 pt-3 pb-2">
             {/* "Selecionar a etapa inteira" é o gesto que faz a ação em lote valer a
             pena: sem ele, mover trinta cards deixa de ser trinta arrastes e vira
             trinta cliques com modificador. Fica no cabeçalho porque é ali que a
@@ -242,7 +240,7 @@ export function StageColumn({
               <SeletorDeCorDaEtapa
                 etapa={stage}
                 aoEscolher={onTrocarCor}
-                className="tcrm-ponto-etapa h-3.5 w-3.5 border-0"
+                className="tcrm-ponto-etapa h-2.5 w-2.5 border-0"
               />
             ) : (
               <span
@@ -264,7 +262,7 @@ export function StageColumn({
             ) : (
               <h2 className="flex-1 truncate text-sm font-semibold text-text">{stage.name}</h2>
             )}
-            <span className="tcrm-contador-etapa rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums">
+            <span className="tcrm-contador-etapa text-xs tabular-nums">
               {selecionadosAqui > 0 ? `${selecionadosAqui}/${leads.length}` : leads.length}
             </span>
             {onNovo && !somenteLeitura && !stage.is_won && !stage.is_lost && (
@@ -281,7 +279,7 @@ export function StageColumn({
           </div>
 
           {temTotal && (
-            <div className="px-4 pb-2.5 text-[11px] text-text-muted tabular-nums">
+            <div className="px-3 pb-2 text-[11px] text-text-muted tabular-nums">
               {formatSomaPorMoeda(totais, formatValorDoNegocio, { primeira })}
               {ponderados !== null && (
                 <span className="ml-2">
@@ -300,7 +298,7 @@ export function StageColumn({
             ref={provided.innerRef}
             {...provided.droppableProps}
             className={cn(
-              "tcrm-area-dos-cards flex flex-1 flex-col gap-2.5 rounded-b-[1.5rem] p-2.5 transition-colors",
+              "tcrm-area-dos-cards flex flex-1 flex-col gap-2 rounded-b-xl p-2 transition-colors",
               snapshot.isDraggingOver && "tcrm-area-recebendo",
             )}
           >

@@ -78,7 +78,7 @@ export function AttachMenu({ disabled, onPick, onPickContact, onPickEstoque }: P
                 data-testid="anexar-moto-do-estoque"
               >
                 <Storefront size={18} weight="duotone" className="text-primary" aria-hidden />
-                {t("Moto do estoque")}
+                {t("Catálogo")}
               </button>
             )}
             {onPickContact && (

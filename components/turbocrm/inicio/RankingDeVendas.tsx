@@ -57,8 +57,8 @@ function Degrau({ linha, lugar }: { linha: LinhaDoRanking | undefined; lugar: 0 
       ) : (
         <div className="mb-2 h-20" />
       )}
-      <div className={cn("tcrm-degrau flex w-full items-start justify-center rounded-t-2xl pt-2", altura)}>
-        <span className="text-3xl font-black tabular-nums opacity-90">{lugar + 1}</span>
+      <div className={cn("tcrm-degrau flex w-full items-start justify-center rounded-t-lg pt-2", altura)} data-lugar={lugar + 1}>
+        <span className="text-2xl font-semibold tabular-nums">{lugar + 1}</span>
       </div>
     </div>
   );
@@ -70,7 +70,7 @@ export function RankingDeVendas() {
   const ligar = useLigarRanking();
 
   if (isLoading || !data) {
-    return <div className="tcrm-cartao-inicio h-72 animate-pulse rounded-[1.75rem] border" aria-hidden />;
+    return <div className="tcrm-cartao-inicio h-72 animate-pulse rounded-xl border" aria-hidden />;
   }
   // Desligado: quem não pode religar nem vê o espaço; o gestor vê o interruptor.
   if (!data.ativo && !data.pode_alterar) return null;
@@ -81,7 +81,7 @@ export function RankingDeVendas() {
   const ninguemVendeu = data.linhas.every((l) => l.vendas === 0);
 
   return (
-    <section className="tcrm-cartao-inicio rounded-[1.75rem] border p-5" aria-labelledby="titulo-ranking">
+    <section className="tcrm-cartao-inicio rounded-xl border p-5" aria-labelledby="titulo-ranking">
       <header className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="tcrm-icone-ranking flex h-9 w-9 items-center justify-center rounded-xl">

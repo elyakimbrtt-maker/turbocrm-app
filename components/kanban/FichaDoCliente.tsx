@@ -12,6 +12,7 @@ import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/types";
 import { isValidCpf } from "@/lib/legal/perfil-do-pais";
 import { mascararDocumento, mascararTelefone } from "@/lib/turbocrm/documento";
+import { MODELOS_CONHECIDOS } from "@/lib/turbocrm/modelo-de-interesse";
 import { Plus } from "@/lib/ui/icons";
 
 interface ContatoDaFicha {
@@ -20,6 +21,7 @@ interface ContatoDaFicha {
   phone_number: string | null;
   birthdate: string | null;
   cpf_available?: boolean;
+  custom_fields?: Record<string, unknown>;
 }
 
 interface PessoaDoNegocio {
@@ -30,6 +32,11 @@ interface PessoaDoNegocio {
 
 const PREFIXO_DO_PAPEL = "CPF financiamento";
 const PARENTESCOS = ["Mãe", "Pai", "Cônjuge", "Irmã(o)", "Filha(o)", "Tia(o)", "Avó(ô)", "Outro"];
+
+function campoDeTexto(c: ContatoDaFicha, chave: string): string {
+  const v = c.custom_fields?.[chave];
+  return typeof v === "string" ? v : "";
+}
 
 /** "+5591988887777" → "(91) 98888-7777"; outro país fica como veio. */
 function telefoneDaTela(e164: string | null): string {
@@ -62,12 +69,16 @@ export function FichaDoCliente({ contactId, leadId }: { contactId: string | null
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
   const [nascimento, setNascimento] = useState("");
+  const [moto, setMoto] = useState("");
+  const [credito, setCredito] = useState("");
   const [salvando, setSalvando] = useState(false);
   useEffect(() => {
     if (!contato.data) return;
     setNome(contato.data.name ?? "");
     setTelefone(telefoneDaTela(contato.data.phone_number));
     setNascimento(contato.data.birthdate ?? "");
+    setMoto(campoDeTexto(contato.data, "moto_interesse"));
+    setCredito(campoDeTexto(contato.data, "situacao_credito"));
     setCpf("");
   }, [contato.data]);
 
@@ -90,6 +101,8 @@ export function FichaDoCliente({ contactId, leadId }: { contactId: string | null
     (nome.trim() !== (original.name ?? "") ||
       telefone !== telefoneDaTela(original.phone_number) ||
       nascimento !== (original.birthdate ?? "") ||
+      moto.trim() !== campoDeTexto(original, "moto_interesse") ||
+      credito !== campoDeTexto(original, "situacao_credito") ||
       digitosDoCpf.length > 0);
 
   async function salvar() {
@@ -101,6 +114,12 @@ export function FichaDoCliente({ contactId, leadId }: { contactId: string | null
     }
     if (nascimento !== (original.birthdate ?? "")) patch.birthdate = nascimento || null;
     if (digitosDoCpf.length === 11) patch.cpf = digitosDoCpf;
+    if (
+      moto.trim() !== campoDeTexto(original, "moto_interesse") ||
+      credito !== campoDeTexto(original, "situacao_credito")
+    ) {
+      patch.custom_fields = { ...original.custom_fields, moto_interesse: moto.trim(), situacao_credito: credito };
+    }
     if (Object.keys(patch).length === 0) return;
     setSalvando(true);
     try {
@@ -190,6 +209,35 @@ export function FichaDoCliente({ contactId, leadId }: { contactId: string | null
             aria-invalid={cpfInvalido}
           />
           {cpfInvalido && digitosDoCpf.length >= 11 && <p className="text-xs text-destructive">{t("CPF inválido")}</p>}
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="ficha-moto" className="text-xs">{t("Moto de interesse")}</Label>
+          <Input
+            id="ficha-moto"
+            list="ficha-modelos"
+            value={moto}
+            maxLength={120}
+            onChange={(e) => setMoto(e.target.value)}
+            placeholder={t("Ex.: Biz")}
+          />
+          <datalist id="ficha-modelos">
+            {MODELOS_CONHECIDOS.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="ficha-credito" className="text-xs">{t("Situação do crédito")}</Label>
+          <select
+            id="ficha-credito"
+            className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
+            value={credito}
+            onChange={(e) => setCredito(e.target.value)}
+          >
+            <option value="">{t("Não consultado")}</option>
+            <option value="aprovado">{t("Aprovado")}</option>
+            <option value="negativado">{t("Negativado")}</option>
+          </select>
         </div>
       </div>
       {mudou && (

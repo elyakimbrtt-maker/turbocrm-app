@@ -48,7 +48,7 @@ function pintarPropria(imagem: string) {
 
 export function SeletorDeFundo() {
   const t = useT();
-  const [atual, setAtual] = useState<IdDoFundo>("luz");
+  const [atual, setAtual] = useState<IdDoFundo>("nenhum");
   const [propria, setPropria] = useState<string | null>(null);
 
   useEffect(() => {

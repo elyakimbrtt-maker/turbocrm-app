@@ -1,3 +1,4 @@
+import { comSugeridas, semVazias, type Especificacao } from "@/lib/catalogo/especificacoes";
 import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
 
 /**
@@ -38,6 +39,7 @@ export interface RascunhoDaEdicao {
   custo: string;
   quantidade: string;
   controla_estoque: boolean;
+  especificacoes: Especificacao[];
 }
 
 /** Origens que ESTE CRM escreve. Todo o resto veio de fora. */
@@ -80,6 +82,7 @@ export function rascunhoDaEdicao(produto: Produto): RascunhoDaEdicao {
     custo: centavosParaTexto(produto.custo_cents),
     quantidade: String(produto.quantidade),
     controla_estoque: produto.controla_estoque,
+    especificacoes: comSugeridas(produto.especificacoes ?? []),
   };
 }
 
@@ -132,6 +135,9 @@ export function corpoDaEdicao(
     corpo.controla_estoque = rascunho.controla_estoque;
   }
   if (quantidade !== produto.quantidade) corpo.quantidade = quantidade;
+  const ficha = semVazias(rascunho.especificacoes);
+  const fichaDeAntes = semVazias(comSugeridas(produto.especificacoes ?? []));
+  if (JSON.stringify(ficha) !== JSON.stringify(fichaDeAntes)) corpo.especificacoes = ficha;
 
   return { corpo };
 }

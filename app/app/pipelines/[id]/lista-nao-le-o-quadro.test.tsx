@@ -217,6 +217,8 @@ describe("a aba Lista abre sem pagar a leitura do quadro", () => {
       scroll: false,
     });
     expect(screen.getByTestId("lista-do-funil")).toBeTruthy();
-    expect(chamadas("/board")).toHaveLength(0);
+    // TurboCRM: a rota da Lista não sabe buscar. Só com um filtro desses ativo ela
+    // lê o quadro, para mostrar o resultado certo em vez de avisar que não filtra.
+    expect(chamadas("/board")).toHaveLength(1);
   });
 });

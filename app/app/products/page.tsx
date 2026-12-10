@@ -21,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ProdutosClient } from "./_client";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Estoque" };
+export const metadata: Metadata = { title: "Catálogo" };
 
 /**
  * O CATÁLOGO DA LOJA — onde o preço que a IA responde é cadastrado.
@@ -123,10 +123,7 @@ export default async function ProdutosPage({
       urlsDasFotos={urlsDasFotos}
       podeEditar={podeEditar}
       textos={{
-        titulo: t("Estoque"),
-        subtitulo: t(
-          "O catálogo da loja. É daqui que o atendente de IA tira o preço quando alguém pergunta.",
-        ),
+        titulo: t("Catálogo"),
         vazio: t("Nenhum produto cadastrado ainda"),
         vazioDica: t(
           "Enquanto o catálogo estiver vazio, o atendente responde que não encontrou o produto — mesmo que a loja tenha.",

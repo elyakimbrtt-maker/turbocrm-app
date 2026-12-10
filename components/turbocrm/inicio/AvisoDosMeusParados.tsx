@@ -18,7 +18,7 @@ export function AvisoDosMeusParados() {
   return (
     <a
       href={linkDosParados(data.funil_id, data.user_id)}
-      className="tcrm-alerta-parados tcrm-surgir-suave tcrm-elevar flex items-center gap-3 rounded-[1.5rem] border p-4"
+      className="tcrm-alerta-parados tcrm-surgir-suave tcrm-elevar flex items-center gap-3 rounded-xl border p-4"
       role="status"
     >
       <span className="tcrm-icone-alerta flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">

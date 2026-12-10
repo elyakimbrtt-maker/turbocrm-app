@@ -7,17 +7,22 @@ import { toast } from "sonner";
 import { showApiError } from "@/components/feedback/ApiErrorToast";
 import { useT } from "@/hooks/i18n/useT";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { apiClient } from "@/lib/api/client";
 import { queryDaTela } from "@/lib/catalogo/busca-da-tela";
 import { MAXIMO_DE_FOTOS } from "@/lib/catalogo/fotos";
 import { formatCents } from "@/lib/money";
-import { precoParaCentavos, type Produto } from "@/lib/schemas/produtos";
+import type { Produto } from "@/lib/schemas/produtos";
+
+import { ImageSquare, MagnifyingGlass } from "@/lib/ui/icons";
 
 import { EdicaoDoProduto } from "./_edicao";
+import { enviarFoto } from "./_enviar-foto";
+import { NovaMoto } from "./_nova";
 
 interface Textos {
   titulo: string;
-  subtitulo: string;
   vazio: string;
   vazioDica: string;
 }
@@ -28,49 +33,6 @@ interface ResumoDaImportacao {
   atualizados: number;
   erros: Array<{ linha: number; motivo: string }>;
   colunas_ignoradas: string[];
-}
-
-interface Rascunho {
-  codigo: string;
-  nome: string;
-  marca: string;
-  categoria: string;
-  preco: string;
-  custo: string;
-  quantidade: string;
-  controla_estoque: boolean;
-}
-
-const VAZIO: Rascunho = {
-  codigo: "",
-  nome: "",
-  marca: "",
-  categoria: "",
-  preco: "",
-  custo: "",
-  quantidade: "0",
-  controla_estoque: true,
-};
-
-function doRascunho(
-  r: Rascunho,
-  t: (s: string) => string,
-): Record<string, unknown> | { erro: string } {
-  const preco_cents = precoParaCentavos(r.preco);
-  if (preco_cents === null) return { erro: t("Preço inválido. Escreva assim: 5.499,00") };
-  const custo_cents = r.custo.trim() === "" ? null : precoParaCentavos(r.custo);
-  if (r.custo.trim() !== "" && custo_cents === null) return { erro: t("Custo inválido.") };
-
-  return {
-    codigo: r.codigo.trim(),
-    nome: r.nome.trim(),
-    ...(r.marca.trim() ? { marca: r.marca.trim() } : {}),
-    ...(r.categoria.trim() ? { categoria: r.categoria.trim() } : {}),
-    preco_cents,
-    custo_cents,
-    controla_estoque: r.controla_estoque,
-    quantidade: Number(r.quantidade) || 0,
-  };
 }
 
 /**
@@ -87,25 +49,17 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
   const entradaRef = React.useRef<HTMLInputElement>(null);
   const fotos = produto.fotos ?? [];
 
-  async function subir(arquivo: File) {
+  async function subir(arquivos: File[]) {
     setOcupado(true);
-    try {
-      const form = new FormData();
-      form.append("file", arquivo);
-      const res = await fetch(`/api/v1/products/${produto.id}/fotos`, { method: "POST", body: form });
-      if (!res.ok) {
-        const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-        toast.error(json?.error?.message ?? t("Não consegui enviar a foto."));
-        return;
-      }
-      toast.success(t("Foto adicionada"));
-      router.refresh();
-    } catch {
-      toast.error(t("Não consegui enviar a foto."));
-    } finally {
-      setOcupado(false);
-      if (entradaRef.current) entradaRef.current.value = "";
+    let falha: { motivo?: string } | null = null;
+    for (const arquivo of arquivos.slice(0, MAXIMO_DE_FOTOS - fotos.length)) {
+      falha = (await enviarFoto(produto.id, arquivo)) ?? falha;
     }
+    if (falha) toast.error(falha.motivo ?? t("Não consegui enviar a foto."));
+    else toast.success(t("Foto adicionada"));
+    router.refresh();
+    setOcupado(false);
+    if (entradaRef.current) entradaRef.current.value = "";
   }
 
   async function gravarOrdem(nova: string[], aviso: string) {
@@ -128,7 +82,7 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
   }
 
   return (
-    <div className="border-t bg-muted/30 p-3" data-testid={`fotos-${produto.codigo}`}>
+    <div data-testid={`fotos-${produto.codigo}`}>
       <p className="mb-2 text-xs text-muted-foreground">
         {t("A primeira foto é a capa. O atendente de IA manda as fotos nesta ordem quando apresenta o produto.")}
       </p>
@@ -184,12 +138,13 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
       <input
         ref={entradaRef}
         type="file"
-        accept="image/jpeg,image/png"
+        accept="image/*"
+        multiple
         className="hidden"
         data-testid="arquivo-foto"
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void subir(f);
+          const escolhidas = [...(e.target.files ?? [])];
+          if (escolhidas.length > 0) void subir(escolhidas);
         }}
       />
       <div className="mt-3 flex items-center gap-3">
@@ -203,7 +158,7 @@ function FotosDoProduto({ produto, urls }: { produto: Produto; urls: Record<stri
           {t(ocupado ? "Salvando…" : "Adicionar foto")}
         </Button>
         <span className="text-xs text-muted-foreground">
-          {t("JPG ou PNG, até 5 MB. No máximo 5 fotos.")}
+          {t("No máximo 5 fotos.")}
         </span>
       </div>
     </div>
@@ -248,8 +203,6 @@ export function ProdutosClient({
     if (busca.trim() !== buscaInicial) setBusca(buscaInicial);
   }
   const [criando, setCriando] = React.useState(false);
-  const [rascunho, setRascunho] = React.useState<Rascunho>(VAZIO);
-  const [salvando, setSalvando] = React.useState(false);
   const [importando, setImportando] = React.useState(false);
   const [resumo, setResumo] = React.useState<ResumoDaImportacao | null>(null);
   const arquivoRef = React.useRef<HTMLInputElement>(null);
@@ -273,28 +226,11 @@ export function ProdutosClient({
     return () => window.clearTimeout(timer);
   }, [busca, buscaInicial, irPara]);
 
+  const emEdicao = podeEditar ? inicial.find((p) => p.id === editando) : undefined;
+  const emFotos = podeEditar ? inicial.find((p) => p.id === fotosAbertas) : undefined;
+
   const primeiro = total === 0 ? 0 : (pagina - 1) * porPagina + 1;
   const ultimo = Math.min(pagina * porPagina, total);
-
-  async function salvar() {
-    const corpo = doRascunho(rascunho, t);
-    if ("erro" in corpo) {
-      toast.error(corpo.erro as string);
-      return;
-    }
-    setSalvando(true);
-    try {
-      await apiClient.post("/api/v1/products", corpo);
-      toast.success(t("Produto cadastrado"));
-      setRascunho(VAZIO);
-      setCriando(false);
-      router.refresh();
-    } catch (e) {
-      showApiError(e);
-    } finally {
-      setSalvando(false);
-    }
-  }
 
   async function importar(arquivo: File) {
     setImportando(true);
@@ -334,25 +270,27 @@ export function ProdutosClient({
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl p-6" data-testid="tela-produtos">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold">{textos.titulo}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{textos.subtitulo}</p>
-      </header>
-
-      <div className="mb-4 flex items-center gap-3">
-        <input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder={t("Buscar por nome, código ou marca")}
-          className="h-9 w-full max-w-sm rounded-md border px-3 text-sm"
-          data-testid="busca-produto"
-        />
+    <div className="mx-auto w-full max-w-6xl" data-testid="tela-produtos">
+      <header className="mb-5 flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-xl font-semibold">{textos.titulo}</h1>
+        <div className="relative order-last w-full sm:order-none sm:w-64">
+          <MagnifyingGlass
+            size={15}
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-subtle"
+          />
+          <Input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder={t("Buscar por nome ou marca")}
+            aria-label={t("Buscar por nome ou marca")}
+            className="pl-9"
+            data-testid="busca-produto"
+          />
+        </div>
         {podeEditar ? (
           <>
-            <Button onClick={() => setCriando((v) => !v)} data-testid="novo-produto">
-              {t(criando ? "Cancelar" : "Novo produto")}
-            </Button>
             <input
               ref={arquivoRef}
               type="file"
@@ -364,38 +302,12 @@ export function ProdutosClient({
                 if (f) void importar(f);
               }}
             />
-            <Button
-              variant="outline"
-              disabled={importando}
-              onClick={() => arquivoRef.current?.click()}
-              data-testid="importar-planilha"
-            >
-              {t(importando ? "Importando…" : "Importar planilha")}
+            <Button onClick={() => setCriando(true)} data-testid="novo-produto">
+              {t("Novo produto")}
             </Button>
           </>
         ) : null}
-      </div>
-
-      {podeEditar ? (
-        // Rota de API que devolve o arquivo com `content-disposition:
-        // attachment` — é download, não navegação de página, e `<Link>` do Next
-        // faria navegação de cliente para algo que não é tela.
-        <div className="mb-4">
-          <a
-            href="/api/v1/products/import"
-            download="modelo-catalogo.csv"
-            className="inline-block text-xs text-muted-foreground underline"
-            data-testid="modelo-planilha"
-          >
-            {t("Baixar planilha modelo")}
-          </a>
-          <p className="mt-1 break-words text-xs text-muted-foreground" data-testid="formato-da-foto">
-            {t(
-              "Na coluna foto, cole o link da imagem (JPG ou PNG, até 5 MB). Para até 5 fotos, separe os links com | — a primeira é a capa.",
-            )}
-          </p>
-        </div>
-      ) : null}
+      </header>
 
       {resumo ? (
         <div className="mb-6 rounded-lg border p-4 text-sm" data-testid="resumo-importacao">
@@ -431,100 +343,7 @@ export function ProdutosClient({
         </div>
       ) : null}
 
-      {criando && podeEditar ? (
-        <div className="mb-6 rounded-lg border p-4" data-testid="form-produto">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm">
-              {t("Código")}
-              <input
-                value={rascunho.codigo}
-                onChange={(e) => setRascunho({ ...rascunho, codigo: e.target.value })}
-                className="mt-1 h-9 w-full rounded-md border px-3"
-                data-testid="produto-codigo"
-              />
-            </label>
-            <label className="text-sm">
-              {t("Nome")}
-              <input
-                value={rascunho.nome}
-                onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })}
-                className="mt-1 h-9 w-full rounded-md border px-3"
-                data-testid="produto-nome"
-              />
-            </label>
-            <label className="text-sm">
-              {t("Marca")}
-              <input
-                value={rascunho.marca}
-                onChange={(e) => setRascunho({ ...rascunho, marca: e.target.value })}
-                className="mt-1 h-9 w-full rounded-md border px-3"
-              />
-            </label>
-            <label className="text-sm">
-              {t("Categoria")}
-              <input
-                value={rascunho.categoria}
-                onChange={(e) => setRascunho({ ...rascunho, categoria: e.target.value })}
-                className="mt-1 h-9 w-full rounded-md border px-3"
-              />
-            </label>
-            <label className="text-sm">
-              {t("Preço de venda")}
-              <input
-                value={rascunho.preco}
-                onChange={(e) => setRascunho({ ...rascunho, preco: e.target.value })}
-                placeholder="5.499,00"
-                className="mt-1 h-9 w-full rounded-md border px-3"
-                data-testid="produto-preco"
-              />
-            </label>
-            <label className="text-sm">
-              {t("Custo")} <span className="text-muted-foreground">{t("(opcional)")}</span>
-              <input
-                value={rascunho.custo}
-                onChange={(e) => setRascunho({ ...rascunho, custo: e.target.value })}
-                placeholder="4.100,00"
-                className="mt-1 h-9 w-full rounded-md border px-3"
-              />
-              <span className="mt-1 block text-xs text-muted-foreground">
-                {t("Serve para o atendente saber até onde pode negociar. Não aparece para o cliente.")}
-              </span>
-            </label>
-          </div>
-
-          <label className="mt-3 flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={rascunho.controla_estoque}
-              onChange={(e) => setRascunho({ ...rascunho, controla_estoque: e.target.checked })}
-              data-testid="produto-controla-estoque"
-            />
-            {t("Controlar estoque deste produto")}
-          </label>
-          {rascunho.controla_estoque ? (
-            <label className="mt-2 block text-sm">
-              {t("Quantidade")}
-              <input
-                value={rascunho.quantidade}
-                onChange={(e) => setRascunho({ ...rascunho, quantidade: e.target.value })}
-                className="mt-1 h-9 w-32 rounded-md border px-3"
-              />
-            </label>
-          ) : (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t(
-                "Sem controle de estoque, este produto sempre aparece como disponível para o atendente — é o certo para item sob encomenda ou fracionado.",
-              )}
-            </p>
-          )}
-
-          <div className="mt-4">
-            <Button onClick={salvar} disabled={salvando} data-testid="salvar-produto">
-              {t(salvando ? "Salvando…" : "Salvar produto")}
-            </Button>
-          </div>
-        </div>
-      ) : null}
+      {podeEditar ? <NovaMoto aberto={criando} aoFechar={() => setCriando(false)} /> : null}
 
       {inicial.length === 0 && buscaInicial !== "" ? (
         <div className="rounded-lg border border-dashed p-8 text-center" data-testid="produtos-busca-vazia">
@@ -537,79 +356,103 @@ export function ProdutosClient({
         </div>
       ) : (
         <ul
-          className={`divide-y rounded-lg border ${carregando ? "opacity-60" : ""}`}
+          className={`grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 ${carregando ? "opacity-60" : ""}`}
           aria-busy={carregando}
           data-testid="lista-produtos"
         >
           {inicial.map((p) => {
             const capa = p.fotos?.[0] ? urlsDasFotos[p.fotos[0]] : undefined;
+            const resumoDaFicha = (p.especificacoes ?? [])
+              .slice(0, 3)
+              .map((e) => e.valor)
+              .join(" · ");
             return (
-            <li key={p.id} data-testid={`produto-${p.codigo}`}>
-            <div className="flex items-center gap-4 p-3">
-              {capa ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={capa} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <p className={`truncate font-medium ${p.ativo ? "" : "text-muted-foreground line-through"}`}>
-                  {p.nome}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {p.codigo}
-                  {p.marca ? ` · ${p.marca}` : ""}
-                  {p.controla_estoque
-                    ? ` · ${p.quantidade} ${t("em estoque")}`
-                    : ` · ${t("sem controle de estoque")}`}
-                </p>
-              </div>
-              <span className="shrink-0 tabular-nums font-medium">
-                {formatCents(p.preco_cents, p.moeda)}
-              </span>
-              {podeEditar ? (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditando((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={editando === p.id}
-                    data-testid={`editar-${p.codigo}`}
-                  >
-                    {t("Editar")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setFotosAbertas((v) => (v === p.id ? null : p.id))}
-                    aria-expanded={fotosAbertas === p.id}
-                    data-testid={`abrir-fotos-${p.codigo}`}
-                  >
-                    {t("Fotos")} ({p.fotos?.length ?? 0})
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void alternarAtivo(p)}
-                    data-testid={`alternar-${p.codigo}`}
-                  >
-                    {t(p.ativo ? "Desativar" : "Reativar")}
-                  </Button>
-                </>
-              ) : null}
-            </div>
-            {podeEditar && fotosAbertas === p.id ? (
-              <FotosDoProduto produto={p} urls={urlsDasFotos} />
-            ) : null}
-            {podeEditar && editando === p.id ? (
-              // `key` porque o painel fica na MESMA posição do DOM ao trocar de
-              // produto: sem ela o React reaproveita o estado e o formulário
-              // abriria preenchido com o produto anterior.
-              <EdicaoDoProduto key={p.id} produto={p} aoFechar={() => setEditando(null)} />
-            ) : null}
-            </li>
+              <li
+                key={p.id}
+                data-testid={`produto-${p.codigo}`}
+                className={`flex flex-col overflow-hidden rounded-xl border border-border bg-surface ${p.ativo ? "" : "opacity-60"}`}
+              >
+                {capa ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={capa} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                ) : (
+                  <div className="flex aspect-[4/3] w-full items-center justify-center bg-surface-elevated text-text-subtle">
+                    <ImageSquare size={28} aria-hidden />
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col p-3">
+                  <p className="truncate text-sm font-medium" title={p.nome}>
+                    {p.nome}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {p.ativo ? [p.marca, resumoDaFicha].filter(Boolean).join(" · ") : t("Desativado")}
+                  </p>
+                  <p className="mt-2 text-base font-semibold tabular-nums">{formatCents(p.preco_cents, p.moeda)}</p>
+                  {p.controla_estoque ? (
+                    <p className="text-xs text-muted-foreground">
+                      {p.quantidade} {t("em estoque")}
+                    </p>
+                  ) : null}
+                  {podeEditar ? (
+                    <div className="-mx-1 mt-2 flex flex-wrap">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="px-2 text-xs"
+                        onClick={() => setEditando(p.id)}
+                        data-testid={`editar-${p.codigo}`}
+                      >
+                        {t("Editar")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="px-2 text-xs"
+                        onClick={() => setFotosAbertas(p.id)}
+                        data-testid={`abrir-fotos-${p.codigo}`}
+                      >
+                        {t("Fotos")} ({p.fotos?.length ?? 0})
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="px-2 text-xs"
+                        onClick={() => void alternarAtivo(p)}
+                        data-testid={`alternar-${p.codigo}`}
+                      >
+                        {t(p.ativo ? "Desativar" : "Reativar")}
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              </li>
             );
           })}
         </ul>
       )}
+
+      <Dialog open={!!emEdicao} onOpenChange={(v) => !v && setEditando(null)}>
+        {emEdicao ? (
+          <DialogContent className="max-w-xl" aria-describedby={undefined}>
+            <DialogHeader>
+              <DialogTitle>{emEdicao.nome}</DialogTitle>
+            </DialogHeader>
+            <EdicaoDoProduto key={emEdicao.id} produto={emEdicao} aoFechar={() => setEditando(null)} />
+          </DialogContent>
+        ) : null}
+      </Dialog>
+      <Dialog open={!!emFotos} onOpenChange={(v) => !v && setFotosAbertas(null)}>
+        {emFotos ? (
+          <DialogContent className="max-w-xl" aria-describedby={undefined}>
+            <DialogHeader>
+              <DialogTitle>
+                {t("Fotos")} · {emFotos.nome}
+              </DialogTitle>
+            </DialogHeader>
+            <FotosDoProduto produto={emFotos} urls={urlsDasFotos} />
+          </DialogContent>
+        ) : null}
+      </Dialog>
 
       {total > 0 ? (
         <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground" data-testid="paginacao-produtos">
@@ -639,6 +482,37 @@ export function ProdutosClient({
             </div>
           ) : null}
         </div>
+      ) : null}
+
+      {podeEditar ? (
+        <details className="mt-8 text-sm text-muted-foreground">
+          <summary className="cursor-pointer">{t("Cadastrar muitos de uma vez por planilha")}</summary>
+          <p className="mt-2 max-w-prose break-words text-xs" data-testid="formato-da-foto">
+            {t(
+              "Na coluna foto, cole o link da imagem (JPG ou PNG, até 5 MB). Para até 5 fotos, separe os links com | — a primeira é a capa.",
+            )}
+          </p>
+          <div className="mt-3 flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={importando}
+              onClick={() => arquivoRef.current?.click()}
+              data-testid="importar-planilha"
+            >
+              {t(importando ? "Importando…" : "Importar planilha")}
+            </Button>
+            {/* Download, não navegação: a rota devolve `content-disposition: attachment`. */}
+            <a
+              href="/api/v1/products/import"
+              download="modelo-catalogo.csv"
+              className="text-xs underline underline-offset-4"
+              data-testid="modelo-planilha"
+            >
+              {t("Baixar planilha modelo")}
+            </a>
+          </div>
+        </details>
       ) : null}
     </div>
   );

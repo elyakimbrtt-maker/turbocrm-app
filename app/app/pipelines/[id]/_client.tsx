@@ -23,6 +23,7 @@ function formatError(err: unknown, t: (texto: string) => string): string {
   }
   return String(err);
 }
+import { BoardSkeleton } from "@/components/kanban/BoardSkeleton";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import { CalendarioDoFunil } from "@/components/kanban/CalendarioDoFunil";
 import { ListaDoFunil } from "@/components/kanban/ListaDoFunil";
@@ -41,6 +42,7 @@ import {
 } from "@/components/ui/select";
 import { Plus } from "@/lib/ui/icons";
 import type { LeadFilters } from "@/lib/kanban/filters";
+import { filtrosForaDaLista } from "@/lib/kanban/filtros-da-lista";
 import { applyFilters, filtersFromParams, filtersToParams } from "@/lib/kanban/filters";
 import type { Pipeline, Stage } from "@/lib/kanban/types";
 import { categoriaDoMotivo } from "@/lib/leads/motivos-de-perda-do-funil";
@@ -135,26 +137,6 @@ export function PipelinePageClient({
     setVisaoDaUrlAnterior(visaoDaUrl);
     setVisao(visaoDaUrl);
   }
-  /**
-   * ⚠️ A LEITURA CARA SÓ QUANDO ELA É A RESPOSTA (#3172, item 4 do CR).
-   *
-   * O quadro lê o funil INTEIRO; a lista existe para não lê-lo. Com a Lista
-   * aberta, `enabled: false` desliga a consulta do quadro — e com ela o canal
-   * de realtime e a rede de segurança —, e o que a tela paga é a página da
-   * rota `…/leads` mais as duas consultas leves do server component.
-   *
-   * Quadro e Calendário continuam exatamente como hoje: as duas olham o mesmo
-   * funil, e uma delas (o quadro) é quem alimenta o calendário.
-   */
-  const { data, isLoading, error, pulses, realtimeStatus, seguranca } = useBoard(
-    pipelineId,
-    searchParams.get("lead"),
-    // Funil arquivado só tem o quadro (#1298): com `?visao=lista` na URL a lista
-    // não é desenhada, então a consulta do quadro não pode ficar desligada pela
-    // visão CRUA — a tela cairia em "Carregando…" para sempre. O funil do
-    // servidor já diz se está arquivado antes de o quadro chegar.
-    { enabled: visao !== "lista" || funilInicial.is_archived === true },
-  );
   const router = useRouter();
   const pathname = usePathname();
   /**
@@ -182,6 +164,32 @@ export function PipelinePageClient({
   const filters = useMemo(
     () => pedido ?? filtersFromParams(searchParams),
     [pedido, searchParams],
+  );
+  /**
+   * ⚠️ A LEITURA CARA SÓ QUANDO ELA É A RESPOSTA (#3172, item 4 do CR).
+   *
+   * O quadro lê o funil INTEIRO; a lista existe para não lê-lo. Com a Lista
+   * aberta, `enabled: false` desliga a consulta do quadro — e com ela o canal
+   * de realtime e a rede de segurança —, e o que a tela paga é a página da
+   * rota `…/leads` mais as duas consultas leves do server component.
+   *
+   * TurboCRM: a exceção é o filtro que a rota da Lista não sabe aplicar (crédito,
+   * moto, mês, busca…): aí a Lista mostra o resultado do quadro, sem mentir.
+   *
+   * Quadro e Calendário continuam exatamente como hoje: as duas olham o mesmo
+   * funil, e uma delas (o quadro) é quem alimenta o calendário.
+   */
+  const [abriuOpcoes, setAbriuOpcoes] = useState(false);
+  const listaFiltraPeloQuadro = filtrosForaDaLista(filters).length > 0;
+  const listaPedeOQuadro = abriuOpcoes || listaFiltraPeloQuadro;
+  const { data, isLoading, error, pulses, realtimeStatus, seguranca } = useBoard(
+    pipelineId,
+    searchParams.get("lead"),
+    // Funil arquivado só tem o quadro (#1298): com `?visao=lista` na URL a lista
+    // não é desenhada, então a consulta do quadro não pode ficar desligada pela
+    // visão CRUA — a tela cairia em "Carregando…" para sempre. O funil do
+    // servidor já diz se está arquivado antes de o quadro chegar.
+    { enabled: visao !== "lista" || listaPedeOQuadro || funilInicial.is_archived === true },
   );
   const setFilters = useCallback(
     (next: LeadFilters) => {
@@ -357,7 +365,7 @@ export function PipelinePageClient({
             className="shrink-0 text-xs text-muted-foreground underline underline-offset-4 sm:mr-auto"
             data-testid="quadro-ir-para-funis"
           >
-            {t("Funis")}
+            {t("Pipeline")}
           </Link>
         )}
         {podeTrocar && (
@@ -514,7 +522,7 @@ export function PipelinePageClient({
             "Este funil está arquivado: o quadro abre em leitura, e nada aqui grava até você tirá-lo do arquivo em Funis.",
           )}{" "}
           <Link href="/app/kanban" className="underline" data-testid="funil-arquivado-ir-para-funis">
-            {t("Funis")}
+            {t("Pipeline")}
           </Link>
         </p>
       )}
@@ -553,6 +561,8 @@ export function PipelinePageClient({
         onChange={setFilters}
         leads={data?.leads ?? []}
         settings={data?.pipeline.settings}
+        onPrecisaDosLeads={() => setAbriuOpcoes(true)}
+        achados={data ? filteredLeads.length : undefined}
       />
       </div>
       {visaoEfetiva === "lista" ? (
@@ -580,15 +590,17 @@ export function PipelinePageClient({
           pipeline={funilInicial}
           stages={etapasIniciais}
           filtros={filters}
+          filtrados={listaFiltraPeloQuadro && !error ? (data ? filteredLeads : null) : undefined}
         />
       ) : error ? (
         <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm">
           {t("Não consegui carregar este funil:")} {formatError(error, t)}
         </div>
       ) : isLoading || !data ? (
-        <div className="flex flex-1 animate-pulse items-center justify-center text-muted-foreground">
-          {t("Carregando…")}
-        </div>
+        <>
+          <span className="sr-only" role="status">{t("Carregando…")}</span>
+          <BoardSkeleton />
+        </>
       ) : visaoEfetiva === "calendario" ? (
         // A MESMA lista filtrada do quadro: as duas abas olham o mesmo funil,
         // e discordar sobre quem está nele seria pior do que não ter filtro.
@@ -603,6 +615,7 @@ export function PipelinePageClient({
           pipelineId={pipelineId}
           stages={data.stages}
           leads={filteredLeads}
+          ocultarVazias={filtersToParams(filters) !== ""}
           pulses={pulses}
           pipeline={data.pipeline}
           selectedIds={selectedIds}

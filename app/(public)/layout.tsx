@@ -66,29 +66,10 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <IdiomaProvider locale={locale}>
       <div data-theme="dark" className="tcrm-acesso relative flex min-h-dvh overflow-hidden">
-        {/* Faixas de velocidade nos cantos — desenho, sem conteúdo. */}
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute left-0 top-0 h-[220px] w-[228px]"
-          viewBox="0 0 228 220"
-        >
-          <polygon points="0,0 72,0 0,117" fill="#ff0a14" />
-          <polygon points="128,0 146,0 18,220 0,220" fill="#4a0a0d" />
-          <polygon points="206,0 228,0 92,220 72,220" fill="#4a0a0d" />
-        </svg>
-        <svg
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-[152px] w-[390px]"
-          viewBox="0 0 390 152"
-        >
-          <polygon points="0,0 0,34 312,152 390,152" fill="#ff0a14" />
-          <polygon points="0,60 0,78 205,152 236,152" fill="#ff0a14" />
-        </svg>
-
         <main className="relative z-10 flex w-full items-center justify-center p-4 sm:p-8 lg:w-[44%] lg:shrink-0 lg:p-10">
-          <div className="tcrm-acesso-painel flex w-full max-w-[36rem] flex-col rounded-[1.75rem] px-6 py-10 sm:px-12 sm:py-14">
+          <div className="flex w-full max-w-[24rem] flex-col">
             {logoDaFachada ? (
-              <div className="mb-10 flex justify-center">
+              <div className="mb-12 flex">
                 {/*
                   <img> e não next/image: a URL é de quem hospeda e o next/image
                   exige a lista de domínios fechada no build (ver a barra lateral).
@@ -98,15 +79,15 @@ export default async function PublicLayout({ children }: { children: React.React
                   data-testid={marca.logoDarkUrl ? "logo-escuro-da-fachada" : "logo-da-fachada"}
                   src={logoDaFachada}
                   alt={marca.nome}
-                  className="h-auto max-h-24 w-auto max-w-[20rem] object-contain"
+                  className="h-auto max-h-10 w-auto max-w-[14rem] object-contain"
                 />
               </div>
             ) : marcaEhADoProduto({ name: marca.nome, logoUrl: null }) ? (
-              <div className="mb-10 flex justify-center">
+              <div className="mb-12 flex">
                 <LogotipoDoProduto nome={marca.nome} className="h-12 w-auto" />
               </div>
             ) : (
-              <p className="mb-10 text-center text-2xl font-bold">{marca.nome}</p>
+              <p className="mb-12 text-2xl font-semibold">{marca.nome}</p>
             )}
             <div className="space-y-6">{children}</div>
             <footer className="mt-12 flex items-center justify-between gap-4 text-xs text-text-muted">
@@ -121,13 +102,13 @@ export default async function PublicLayout({ children }: { children: React.React
           </div>
         </main>
 
-        {/* Composição do Figma: moto, chamada e o painel no tablet. */}
-        <aside aria-hidden className="relative hidden flex-1 lg:block">
+        {/* O símbolo da marca, grande e cortado pela borda: o único destaque da tela. */}
+        <aside aria-hidden className="relative hidden flex-1 overflow-hidden border-l border-border bg-surface lg:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/turbocrm/login-hero.webp"
+            src="/turbocrm/simbolo.svg"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-left"
+            className="absolute top-1/2 left-[14%] h-[78%] max-w-none -translate-y-1/2"
           />
         </aside>
       </div>

@@ -4591,6 +4591,7 @@ export type Database = {
           created_at: string;
           custo_cents: number | null;
           descricao: string | null;
+          especificacoes: Json;
           fotos: string[];
           id: string;
           imagem_url: string | null;
@@ -4612,6 +4613,7 @@ export type Database = {
           created_at?: string;
           custo_cents?: number | null;
           descricao?: string | null;
+          especificacoes?: Json;
           fotos?: string[];
           id?: string;
           imagem_url?: string | null;
@@ -4632,6 +4634,7 @@ export type Database = {
           created_at?: string;
           custo_cents?: number | null;
           descricao?: string | null;
+          especificacoes?: Json;
           fotos?: string[];
           id?: string;
           imagem_url?: string | null;

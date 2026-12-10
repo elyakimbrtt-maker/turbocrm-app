@@ -1,4 +1,5 @@
 import type { Lead } from "@/lib/types/leads";
+import { separarModelos } from "@/lib/turbocrm/modelo-de-interesse";
 import { diaDeHojeLocal } from "@/lib/ai/pacing-knobs";
 import { cardTemMarcador, cardTemTodasNaMesmaCaixa } from "@/lib/kanban/marcadores-do-card";
 import {
@@ -67,6 +68,29 @@ export interface LeadFilters {
   lostReason?: string;
   /** A categoria do motivo de perda (issue #1537), resolvida no funil. */
   lostCategory?: string;
+  /** TurboCRM: a situação de crédito do cliente. */
+  credito?: "aprovado" | "negativado";
+  /** TurboCRM: motos de interesse; com várias, basta o cliente querer uma delas. */
+  motos?: readonly string[];
+  /** TurboCRM: `AAAA-MM`. De qual data é o mês, `mesDoLead` decide. */
+  mes?: string;
+}
+
+/**
+ * O mês que o filtro compara, no relógio de quem olha: com crédito escolhido, é
+ * quando o crédito foi decidido ("aprovados em novembro"); em ganhos e perdidos,
+ * quando fechou; no resto, quando o cliente entrou no quadro.
+ */
+export function mesDoLead(l: Lead, f: Pick<LeadFilters, "credito" | "status">): string | null {
+  const quando = f.credito
+    ? l.contact_credito_em
+    : f.status === "won" || f.status === "lost"
+      ? l.closed_at
+      : l.created_at;
+  if (!quando) return null;
+  const d = new Date(quando);
+  if (Number.isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /**
@@ -110,6 +134,9 @@ export function filtersFromParams(
   const tag = tags.length > 0 ? tags : sp.get("tag") ?? undefined;
   const search = sp.get("q");
   const modo = sp.get("modo") ?? undefined;
+  const credito = sp.get("credito");
+  const motos = typeof sp.getAll === "function" ? sp.getAll("moto").filter(Boolean) : [];
+  const mes = sp.get("mes");
   return {
     owner: owner ?? undefined,
     status:
@@ -126,6 +153,9 @@ export function filtersFromParams(
     overdueOnly: sp.get("overdue") === "1" || undefined,
     lostReason: sp.get("motivo") ?? undefined,
     lostCategory: sp.get("categoria") ?? undefined,
+    ...(credito === "aprovado" || credito === "negativado" ? { credito } : {}),
+    ...(motos.length > 0 ? { motos } : {}),
+    ...(mes && /^[0-9]{4}-[0-9]{2}$/.test(mes) ? { mes } : {}),
   };
 }
 
@@ -141,6 +171,9 @@ export function filtersToParams(f: LeadFilters): string {
   if (f.overdueOnly) p.set("overdue", "1");
   if (f.lostReason) p.set("motivo", f.lostReason);
   if (f.lostCategory) p.set("categoria", f.lostCategory);
+  if (f.credito) p.set("credito", f.credito);
+  for (const moto of f.motos ?? []) p.append("moto", moto);
+  if (f.mes) p.set("mes", f.mes);
   return p.toString();
 }
 
@@ -207,6 +240,12 @@ export function applyFilters(
       }
     }
     if (f.status && f.status !== "all" && l.status !== f.status) return false;
+    if (f.credito && l.contact_credito !== f.credito) return false;
+    if (f.motos?.length) {
+      const dele = separarModelos(l.contact_moto);
+      if (!f.motos.some((m) => dele.includes(m))) return false;
+    }
+    if (f.mes && mesDoLead(l, f) !== f.mes) return false;
     // Motivo/categoria só existem em negócio PERDIDO (issue #1537). Escolher um
     // deles é pedir perdas: sem isso, o filtro combinado com a aba "Ganhos"
     // devolvia lista vazia sem dizer por quê.

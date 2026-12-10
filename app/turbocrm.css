@@ -1,389 +1,304 @@
 /*
- * TurboCRM (fork Motoline) — vidro nas barras e nos botões, e a tela de acesso.
+ * TurboCRM (fork Motoline) — a aparência da Atualização 02.
+ *
+ * Uma regra só: a tela é neutra e o vermelho da marca aparece onde há decisão
+ * (ação principal, item ativo, contador por ler). Sem vidro, sem gradiente e
+ * sem brilho: quem usa passa o dia inteiro aqui.
  *
  * Fica num arquivo próprio, fora do `globals.css`, para que a fusão com as
  * versões novas do DeskcommCRM não tropece aqui. As regras NÃO usam `@layer`
  * de propósito: o Tailwind 4 põe os utilitários em camadas, e CSS sem camada
- * vence qualquer camada — assim `bg-card`/`bg-accent` dos componentes cedem a
- * estas regras sem `!important`.
+ * vence qualquer camada.
  *
- * O vidro é `backdrop-filter` do navegador. Onde ele não existe, ou quem pediu
- * menos transparência no sistema, a barra fica sólida — nunca ilegível.
+ * Movimento (régua do Emil Kowalski): o que se vê centenas de vezes por dia não
+ * anima; o resto fica abaixo de 300 ms, com ease-out forte.
  */
 
-/* ── Fundo ambiente: dá ao vidro o que desfocar ─────────────────────────── */
-body {
-  background-image:
-    radial-gradient(1100px 600px at 0% 0%, rgb(229 42 48 / 0.07), transparent 60%),
-    radial-gradient(900px 520px at 100% 100%, rgb(229 42 48 / 0.05), transparent 60%);
-  background-attachment: fixed;
+/* ── Superfícies e texto ───────────────────────────────────────────────── */
+html:root {
+  --color-bg: #f6f6f7;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f0f0f2;
+  --color-text: #17181a;
+  --color-text-muted: #5d6168;
+  --color-text-subtle: #6f737b;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d0d1d6;
+  --tcrm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tcrm-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
-[data-theme="dark"] body,
-body:where([data-theme="dark"] *) {
-  background-image:
-    radial-gradient(1100px 600px at 0% 0%, rgb(255 59 66 / 0.10), transparent 60%),
-    radial-gradient(900px 520px at 100% 100%, rgb(255 59 66 / 0.07), transparent 60%);
+html:root[data-theme="dark"] {
+  --color-bg: #0f1011;
+  --color-surface: #161719;
+  --color-surface-elevated: #1f2023;
+  --color-text: #ececee;
+  --color-text-muted: #9c9fa6;
+  --color-text-subtle: #7f838b;
+  --color-border: #27282c;
+  --color-border-strong: #3a3c42;
+}
+/* A derivação da marca clareia a cor no escuro até virar salmão. Aqui o vermelho
+   da marca vale inteiro nos dois temas; o botão cheio escurece um passo para o
+   texto branco passar de 4,5:1. */
+html:root:root,
+html:root:root[data-theme="dark"] {
+  --color-accent: var(--color-brand, #ff1d25);
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: color-mix(in srgb, var(--color-brand, #ff1d25) 82%, black);
+}
+body {
+  font-family: var(--font-turbo), ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 /* ── Barras: lateral, topo e a de baixo do celular ─────────────────────── */
-.tcrm-vidro-barra {
-  background-color: color-mix(in srgb, var(--color-surface) 62%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+.tcrm-vidro-barra,
+.tcrm-topo {
+  background-color: var(--color-bg);
 }
-[data-theme="dark"] .tcrm-vidro-barra {
-  background-color: color-mix(in srgb, var(--color-surface) 58%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+.tcrm-menu-flutuante {
+  border-color: var(--color-border);
 }
 
 /* ── Botões ────────────────────────────────────────────────────────────── */
+/* `scale` individual, e não `transform`: não briga com quem já usa transform. */
+.tcrm-botao {
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    scale 120ms var(--tcrm-ease-out);
+}
+.tcrm-botao:active {
+  scale: 0.97;
+  translate: none;
+}
+.tcrm-botao[data-variant="primary"],
+.tcrm-botao[data-variant="default"],
+.tcrm-botao[data-variant="destructive"] {
+  box-shadow: none;
+}
 .tcrm-botao[data-variant="primary"],
 .tcrm-botao[data-variant="default"] {
-  background-color: var(--color-accent);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-accent) 78%, white) 0%,
-    var(--color-accent) 52%,
-    color-mix(in srgb, var(--color-accent) 72%, black) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 0.16);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 8px 20px -10px color-mix(in srgb, var(--color-accent) 80%, transparent);
+  background-color: color-mix(in srgb, var(--color-accent) 90%, black);
 }
 .tcrm-botao[data-variant="primary"]:hover,
 .tcrm-botao[data-variant="default"]:hover {
-  filter: brightness(1.08);
+  background-color: color-mix(in srgb, var(--color-accent) 80%, black);
 }
-
 .tcrm-botao[data-variant="secondary"],
 .tcrm-botao[data-variant="outline"] {
-  background-color: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  border-color: rgb(0 0 0 / 0.08);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
-}
-[data-theme="dark"] .tcrm-botao[data-variant="secondary"],
-[data-theme="dark"] .tcrm-botao[data-variant="outline"] {
-  border-color: rgb(255 255 255 / 0.10);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
 }
 .tcrm-botao[data-variant="secondary"]:hover,
 .tcrm-botao[data-variant="outline"]:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--color-text);
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-border-strong);
 }
-
 .tcrm-botao[data-variant="ghost"]:hover {
-  background-color: color-mix(in srgb, var(--color-surface) 50%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 
 /* ── Tela de acesso (login, cadastro, recuperação, MFA) ────────────────── */
 .tcrm-acesso[data-theme="dark"] {
-  --color-bg: #08090b;
-  --color-surface: #121418;
-  --color-surface-elevated: #1a1c21;
-  --color-text: #f4f5f7;
-  --color-text-muted: #9a9ea6;
-  --color-text-subtle: #6f737b;
-  --color-border: rgb(255 255 255 / 0.10);
-  --color-border-strong: rgb(255 255 255 / 0.18);
+  --color-bg: #0f1011;
+  --color-surface: #161719;
+  --color-surface-elevated: #1f2023;
+  --color-text: #ececee;
+  --color-text-muted: #9c9fa6;
+  --color-text-subtle: #7f838b;
+  --color-border: #27282c;
+  --color-border-strong: #3a3c42;
   /*
    * O `data-theme="dark"` desta casca reaplica o bloco escuro do globals.css,
    * que traz a cor de ação PADRÃO do produto. A da marca vem em
    * `--color-brand` (definida na raiz pela tela Admin › Marca) e é ela que
    * volta aqui — nunca um vermelho escrito à mão.
    */
-  --color-accent: var(--color-brand, #e52a30);
-  --color-accent-hover: color-mix(in srgb, var(--color-brand, #e52a30) 82%, white);
+  --color-accent: var(--color-brand, #ff1d25);
+  --color-accent-hover: color-mix(in srgb, var(--color-brand, #ff1d25) 86%, black);
   --color-accent-fg: #ffffff;
-  --color-accent-soft: color-mix(in srgb, var(--color-brand, #e52a30) 18%, transparent);
-  --color-accent-500: color-mix(in srgb, var(--color-brand, #e52a30) 80%, white);
-  --color-accent-600: var(--color-brand, #e52a30);
-  background-color: #050607;
+  --color-accent-soft: color-mix(in srgb, var(--color-brand, #ff1d25) 18%, transparent);
+  --color-accent-500: color-mix(in srgb, var(--color-brand, #ff1d25) 80%, white);
+  --color-accent-600: var(--color-brand, #ff1d25);
+  background-color: var(--color-bg);
   color: var(--color-text);
 }
-
-.tcrm-acesso-painel {
-  background-color: rgb(18 20 24 / 0.55);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgb(255 255 255 / 0.08);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 30px 80px -30px rgb(0 0 0 / 0.8);
-}
-
-/* Campos em pílula de vidro, como no Figma. */
 .tcrm-acesso input[type="email"],
 .tcrm-acesso input[type="password"],
 .tcrm-acesso input[type="text"] {
-  height: 3.5rem;
-  border-radius: 9999px;
-  background-color: rgb(255 255 255 / 0.04);
-  border-color: rgb(255 255 255 / 0.10);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  height: 3rem;
+  border-radius: 0.625rem;
+  background-color: var(--color-bg);
+  border-color: var(--color-border-strong);
 }
 .tcrm-acesso input:focus-visible {
-  border-color: color-mix(in srgb, var(--color-accent) 70%, transparent);
-}
-.tcrm-acesso .tcrm-botao[data-variant="primary"],
-.tcrm-acesso .tcrm-botao[data-variant="default"] {
-  border-radius: 9999px;
+  border-color: var(--color-accent);
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tcrm-vidro-barra,
-  .tcrm-botao[data-variant="secondary"],
-  .tcrm-botao[data-variant="outline"],
-  .tcrm-acesso-painel {
-    background-color: var(--color-surface);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .tcrm-vidro-barra,
-  .tcrm-botao[data-variant="secondary"],
-  .tcrm-botao[data-variant="outline"],
-  .tcrm-acesso-painel {
-    background-color: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* ── Casca do Figma "TurboCRM · Inbox" ─────────────────────────────────── */
-
-/* Menu flutuante: cartão de vidro com borda fina. */
-.tcrm-menu-flutuante {
-  border-color: rgb(0 0 0 / 0.06);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 20px 50px -30px rgb(0 0 0 / 0.35);
-}
-[data-theme="dark"] .tcrm-menu-flutuante {
-  border-color: rgb(255 255 255 / 0.07);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 24px 60px -30px rgb(0 0 0 / 0.9);
-}
-
-/* Itens do menu: texto suave; o ativo é a pílula vermelha com brilho. */
+/* ── Menu lateral ──────────────────────────────────────────────────────── */
 .tcrm-menu-item {
   color: var(--color-text-muted);
   transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out;
+    color 160ms var(--tcrm-ease-out),
+    background-color 160ms var(--tcrm-ease-out),
+    transform 160ms var(--tcrm-ease-out);
 }
-.tcrm-menu-item:hover {
-  color: var(--color-text);
-  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+.tcrm-menu-item:active {
+  transform: scale(0.98);
+}
+.tcrm-menu-item > svg {
+  flex-shrink: 0;
+}
+/* Recolher não troca os itens: os ícones ficam parados e só o texto some. */
+.tcrm-menu-rotulo {
+  white-space: nowrap;
+  transition: opacity 160ms var(--tcrm-ease-out);
+}
+[data-recolhido] .tcrm-menu-rotulo {
+  opacity: 0;
+}
+[data-recolhido].tcrm-menu-rola {
+  scrollbar-width: none;
+}
+/* Abre e fecha na altura do conteúdo, sem medir nada. */
+.tcrm-abre {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms var(--tcrm-ease-out),
+    opacity 160ms var(--tcrm-ease-out);
+}
+.tcrm-abre[data-aberto] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* A tela nova surge em vez de piscar. Só opacidade: transform aqui prenderia o que é fixed. */
+.tcrm-casca main > * {
+  animation: tcrm-tela-entra 180ms var(--tcrm-ease-out) backwards;
+}
+@keyframes tcrm-tela-entra {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcrm-menu-item,
+  .tcrm-menu-rotulo,
+  .tcrm-abre {
+    transition: none;
+  }
+  .tcrm-casca main > * {
+    animation: none;
+  }
 }
 .tcrm-menu-item[data-ativo] {
-  color: #fff;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-accent) 80%, white) 0%,
-    var(--color-accent) 55%,
-    color-mix(in srgb, var(--color-accent) 75%, black) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    0 10px 24px -12px color-mix(in srgb, var(--color-accent) 85%, transparent);
+  color: var(--color-text);
+  font-weight: 500;
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
-/* O contador da fila dentro do item ativo vira a bolinha escura do Figma. */
-.tcrm-menu-item[data-ativo] [data-testid="contador-da-fila"] {
-  background-color: rgb(0 0 0 / 0.45);
+.tcrm-menu-item[data-ativo] > svg {
+  color: var(--color-accent);
 }
-
-/* Cartão da conta no pé do menu. */
 .tcrm-cartao-conta {
-  background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 9%, transparent);
-  transition: border-color 120ms ease-out;
+  background-color: transparent;
+  border-color: transparent;
 }
-.tcrm-cartao-conta:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-}
-
-/* Barra do topo: sem linha, com um véu de vidro só quando algo passa por baixo. */
-.tcrm-topo {
-  background-color: color-mix(in srgb, var(--color-bg) 70%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+@media (hover: hover) and (pointer: fine) {
+  .tcrm-menu-item:not([data-ativo]):hover,
+  .tcrm-cartao-conta:hover {
+    color: var(--color-text);
+    background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
+  }
 }
 
-/* Botões redondos (sino, ajuda, loja) e a busca em pílula. */
-.tcrm-botao-redondo,
-.tcrm-busca.tcrm-botao[data-variant="outline"] {
-  background-color: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+/* Botões redondos (sino, ajuda, loja) e a busca. */
+.tcrm-botao-redondo {
+  border-color: transparent;
+}
+.tcrm-botao-redondo:hover {
+  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 
-/* Inbox: as três colunas num painel arredondado. */
+/* Inbox: as três colunas num painel só. */
 .tcrm-inbox {
   --tcrm-cabecalho: 0px;
 }
 @media (min-width: 768px) {
   .tcrm-inbox {
-    --tcrm-cabecalho: 5rem;
+    --tcrm-cabecalho: 2.625rem;
   }
   .tcrm-painel-inbox {
-    border: 1px solid color-mix(in srgb, var(--color-text) 9%, transparent);
-    border-radius: 1.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
     overflow: hidden;
-    background-color: color-mix(in srgb, var(--color-surface) 45%, transparent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    background-color: var(--color-surface);
   }
 }
 
-/* Cartão do ícone no estado vazio da conversa. */
-.tcrm-cartao-icone {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-text) 9%, transparent),
-    color-mix(in srgb, var(--color-text) 3%, transparent)
-  );
-  border-color: color-mix(in srgb, var(--color-text) 12%, transparent);
-  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.6);
-}
-
-/* ── Kanban: colunas na cor da etapa, cartões flutuantes ───────────────── */
-
-/* A coluna é vidro tingido pela cor da etapa (`--cor-etapa`, posta no style). */
+/* ── Kanban ────────────────────────────────────────────────────────────── */
+/* Sem animação de entrada: o quadro é aberto dezenas de vezes por dia. Sem
+   `backdrop-filter`/`transform`/`filter` na coluna: eles criam bloco de
+   contenção para `position: fixed`, e o card arrastado sairia do cursor. */
 .tcrm-coluna {
-  background-color: color-mix(in srgb, var(--cor-etapa) 6%, color-mix(in srgb, var(--color-surface) 40%, transparent));
-  border-color: color-mix(in srgb, var(--cor-etapa) 22%, transparent);
-  /* Sem `backdrop-filter` aqui: ele cria bloco de contenção para
-     `position: fixed`, e o card arrastado (que fica fixo) sairia do cursor. */
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-  animation: tcrm-surgir 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  background-color: color-mix(in srgb, var(--color-text) 3%, var(--color-bg));
+  border-color: transparent;
 }
 .tcrm-cabecalho-coluna {
-  border-color: color-mix(in srgb, var(--cor-etapa) 22%, transparent);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cor-etapa) 18%, var(--color-bg)) 0%,
-    color-mix(in srgb, var(--cor-etapa) 7%, var(--color-bg)) 100%
-  );
-}
-.tcrm-ponto-etapa {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-etapa) 22%, transparent),
-    0 0 12px color-mix(in srgb, var(--cor-etapa) 70%, transparent);
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--color-text) 3%, var(--color-bg));
 }
 .tcrm-contador-etapa {
-  color: color-mix(in srgb, var(--cor-etapa) 70%, var(--color-text));
-  background-color: color-mix(in srgb, var(--cor-etapa) 16%, transparent);
+  color: var(--color-text-muted);
 }
 .tcrm-area-recebendo {
-  background-color: color-mix(in srgb, var(--cor-etapa) 12%, transparent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cor-etapa) 45%, transparent);
+  background-color: color-mix(in srgb, var(--cor-etapa) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-etapa) 45%, transparent);
 }
-
-/* O cartão flutua: vidro, sombra longa e entrada em cascata (desfoque →
-   nítido, como no Figma de referência). A animação usa `translate`, e não
-   `transform`, porque o arrasto escreve `transform` inline no mesmo elemento;
-   e `backwards` (nunca `both`) para não sobrar estado depois que termina. */
 .tcrm-card {
-  background-color: color-mix(in srgb, var(--color-surface) 78%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 8%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 10px 24px -16px rgb(0 0 0 / 0.55);
-  transition:
-    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms ease-out,
-    border-color 220ms ease-out;
-  animation: tcrm-surgir 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 45ms + 80ms);
-}
-.tcrm-card:hover {
-  translate: 0 -4px;
-  border-color: color-mix(in srgb, var(--cor-etapa) 45%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 18px 34px -16px color-mix(in srgb, var(--cor-etapa) 40%, rgb(0 0 0 / 0.6));
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
 }
 .tcrm-barra-da-etapa {
-  background-color: var(--cor-etapa);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--cor-etapa) 60%, transparent);
+  background-color: transparent;
 }
-
-@keyframes tcrm-surgir {
-  from {
-    opacity: 0;
-    translate: 0 14px;
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tcrm-coluna,
-  .tcrm-card {
-    animation: none;
-  }
+@media (hover: hover) and (pointer: fine) {
   .tcrm-card:hover {
-    translate: none;
+    border-color: var(--color-border-strong);
   }
 }
 
 /* ── Atalho de conversa no card do funil ───────────────────────────────── */
-/* O verde é o do WhatsApp: o canal é reconhecido pela cor antes do texto. */
 .tcrm-acao-conversa {
-  --verde-whats: #25d366;
   color: var(--color-text);
-  background-color: color-mix(in srgb, var(--verde-whats) 8%, transparent);
-  border-color: color-mix(in srgb, var(--verde-whats) 24%, transparent);
+  background-color: transparent;
+  border-color: var(--color-border);
   transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
 }
 .tcrm-acao-conversa:not(:disabled):hover {
-  background-color: color-mix(in srgb, var(--verde-whats) 16%, transparent);
-  border-color: color-mix(in srgb, var(--verde-whats) 50%, transparent);
-  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--verde-whats) 80%, transparent);
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-border-strong);
 }
 .tcrm-acao-conversa:focus-visible {
-  outline: 2px solid var(--verde-whats);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+/* O verde é o do WhatsApp: o canal é reconhecido pela cor antes do texto. */
 .tcrm-acao-conversa-icone {
   color: #fff;
-  background-image: linear-gradient(180deg, #3ee07a 0%, #1fb855 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 4px 10px -4px rgb(37 211 102 / 0.7);
+  background-color: #1fa855;
 }
 .tcrm-acao-conversa-contador {
-  color: #fff;
+  color: var(--color-accent-fg);
   background-color: var(--color-accent);
 }
-/* Conversa com mensagem por ler: a pílula pulsa de leve, uma vez por ciclo. */
 .tcrm-acao-conversa-nova {
-  border-color: color-mix(in srgb, var(--verde-whats) 60%, transparent);
-  animation: tcrm-chamar 2.4s ease-in-out infinite;
-}
-@keyframes tcrm-chamar {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(37 211 102 / 0); }
-  50% { box-shadow: 0 0 0 4px rgb(37 211 102 / 0.18); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tcrm-acao-conversa-nova { animation: none; }
+  border-color: #1fa855;
 }
 
 /* ── Papel de parede (só no tema escuro) ──────────────────────────────── */
@@ -423,6 +338,13 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
     linear-gradient(180deg, rgb(6 7 9 / 0.62) 0%, rgb(6 7 9 / 0.78) 100%),
     var(--tcrm-fundo-proprio);
 }
+/* Com papel de parede, as barras deixam a imagem aparecer. */
+html[data-theme="dark"][data-fundo]:not([data-fundo="nenhum"]) .tcrm-vidro-barra {
+  background-color: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+html[data-theme="dark"][data-fundo]:not([data-fundo="nenhum"]) .tcrm-topo {
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+}
 @media (prefers-reduced-transparency: reduce) {
   .tcrm-casca::before {
     display: none;
@@ -431,17 +353,18 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
 
 /* ── Página Início: feed e ranking ─────────────────────────────────────── */
 .tcrm-cartao-inicio {
-  background-color: color-mix(in srgb, var(--color-surface) 72%, transparent);
-  border-color: color-mix(in srgb, var(--color-text) 9%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 18px 40px -28px rgb(0 0 0 / 0.7);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
 }
 .tcrm-surgir-suave {
-  animation: tcrm-surgir 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: tcrm-surgir 240ms var(--tcrm-ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 5) * 40ms);
+}
+@keyframes tcrm-surgir {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 .tcrm-campo-publicar {
   background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
@@ -495,7 +418,6 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
 /* O post da venda: moldura dourada e a faixa do troféu. */
 .tcrm-post-venda {
   border-color: rgb(245 165 36 / 0.45);
-  background-image: linear-gradient(160deg, rgb(245 165 36 / 0.1), transparent 55%);
 }
 .tcrm-faixa-venda {
   background-color: rgb(245 165 36 / 0.1);
@@ -503,8 +425,7 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
 }
 .tcrm-trofeu {
   color: #3b2400;
-  background-image: linear-gradient(180deg, #ffd66b, #f5a524);
-  box-shadow: 0 6px 18px -6px rgb(245 165 36 / 0.8);
+  background-color: #f5b942;
 }
 
 /* O post do robô de notícias: um carrossel, uma notícia por vez. */
@@ -571,9 +492,7 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   opacity: 1;
 }
 .tcrm-capa-vazia {
-  background-image:
-    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%),
-    linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent);
+  background-color: var(--color-surface-elevated);
 }
 /* Hover só com mouse: no celular o toque deixaria o carrossel parado para sempre. */
 @media (hover: hover) and (pointer: fine) {
@@ -595,44 +514,44 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   }
 }
 
-/* Ranking: o palco do pódio na cor da marca, como a referência em azul. */
+/* O "carregando" fica um degrau acima do fundo, sem virar faixa clara no escuro. */
+html:root .ds-esqueleto {
+  --ds-esqueleto-corpo: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --ds-esqueleto-brilho: color-mix(in srgb, var(--color-text) 11%, transparent);
+  background-color: transparent;
+}
+
+/* Ranking: pódio neutro; só o primeiro lugar leva a cor da marca. */
 .tcrm-icone-ranking {
   color: #3b2400;
-  background-image: linear-gradient(180deg, #ffd66b, #f5a524);
+  background-color: #f5b942;
 }
 .tcrm-palco-do-podio {
-  background-image:
-    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--color-accent) 38%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent);
+  background-color: var(--color-surface-elevated);
 }
 .tcrm-degrau {
-  color: #fff;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-accent) 92%, white) 0%,
-    var(--color-accent) 35%,
-    color-mix(in srgb, var(--color-accent) 30%, transparent) 100%
-  );
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
   transform-origin: bottom;
-  animation: tcrm-subir 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: tcrm-subir 400ms var(--tcrm-ease-out) backwards;
+}
+.tcrm-degrau[data-lugar="1"] {
+  color: var(--color-accent-fg);
+  background-color: var(--color-accent);
 }
 @keyframes tcrm-subir {
   from { transform: scaleY(0.2); opacity: 0; }
   to { transform: scaleY(1); opacity: 1; }
 }
-.tcrm-anel-ouro { border-color: #f5c542; box-shadow: 0 0 0 3px rgb(245 197 66 / 0.25), 0 8px 24px -8px rgb(245 197 66 / 0.7); }
-.tcrm-anel-prata { border-color: #cbd5e1; box-shadow: 0 0 0 3px rgb(203 213 225 / 0.2); }
-.tcrm-anel-bronze { border-color: #d08a4c; box-shadow: 0 0 0 3px rgb(208 138 76 / 0.22); }
+.tcrm-anel-ouro { border-color: #f5c542; }
+.tcrm-anel-prata { border-color: #cbd5e1; }
+.tcrm-anel-bronze { border-color: #d08a4c; }
 .tcrm-coroa {
   color: #f5c542;
-  filter: drop-shadow(0 2px 6px rgb(245 197 66 / 0.7));
 }
 .tcrm-pilula-vendas {
   color: var(--color-text);
   background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 .tcrm-linha-ranking {
   background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
@@ -648,15 +567,14 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
 
 /* ── Painel do gerente ─────────────────────────────────────────────────── */
 .tcrm-elevar {
-  transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out;
+  transition: border-color 120ms ease-out;
 }
 .tcrm-elevar:hover {
-  translate: 0 -4px;
-  box-shadow: 0 22px 40px -24px rgb(0 0 0 / 0.75);
+  border-color: var(--color-border-strong);
 }
 .tcrm-icone-indicador {
-  color: var(--color-accent);
-  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-elevated);
 }
 .tcrm-indicador-alerta {
   border-color: rgb(245 165 36 / 0.5);
@@ -665,31 +583,24 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   color: #f5a524;
   background-color: rgb(245 165 36 / 0.14);
 }
-.tcrm-faixa-loja {
-  background-image:
-    radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 60%),
-    radial-gradient(70% 120% at 100% 100%, rgb(34 197 94 / 0.12), transparent 60%);
-}
 .tcrm-trilho {
   background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 .tcrm-barra-progresso {
   transform-origin: left;
-  animation: tcrm-encher 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  box-shadow: 0 0 12px -2px currentColor;
+  animation: tcrm-encher 400ms var(--tcrm-ease-out) backwards;
 }
 @keyframes tcrm-encher {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
 .tcrm-coluna-grafico {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 85%, white), var(--color-accent));
+  background-color: var(--color-accent);
   transform-origin: bottom;
-  animation: tcrm-subir 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 18ms + 200ms);
+  animation: tcrm-subir 300ms var(--tcrm-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 12ms);
 }
 .tcrm-coluna-vazia {
-  background-image: none;
   background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 .tcrm-coluna-hoje {
@@ -725,8 +636,8 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   background-color: rgb(249 115 22 / 0.14);
 }
 .tcrm-abas {
-  border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
-  background-color: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
 }
 .tcrm-aba {
   color: var(--color-text-muted);
@@ -736,17 +647,14 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   color: var(--color-text);
 }
 .tcrm-aba-ativa {
-  color: #fff;
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 80%, white), var(--color-accent));
-  box-shadow: 0 6px 16px -8px var(--color-accent);
+  color: var(--color-text);
+  font-weight: 500;
+  background-color: color-mix(in srgb, var(--color-text) 9%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .tcrm-barra-progresso,
   .tcrm-coluna-grafico {
     animation: none;
-  }
-  .tcrm-elevar:hover {
-    translate: none;
   }
 }
 
@@ -784,9 +692,7 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
 }
 .tcrm-slide-escuro {
   color: #f4f1ec;
-  background:
-    radial-gradient(ellipse at 85% 20%, rgb(229 42 48 / 0.4), transparent 55%),
-    #0e0f12;
+  background: #0f1011;
   justify-content: center;
 }
 .tcrm-slide-rotulo {
@@ -794,7 +700,7 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   font-weight: 700;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: #e52a30;
+  color: #ff1d25;
 }
 .tcrm-slide-titulo-grande {
   font-size: 7cqw;
@@ -856,7 +762,7 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   letter-spacing: 0.08em;
   color: #6a6f78;
   padding: 0.8cqw 1cqw;
-  border-bottom: 2px solid #e52a30;
+  border-bottom: 2px solid #ff1d25;
 }
 .tcrm-slide-tabela td {
   padding: 0.9cqw 1cqw;
@@ -945,8 +851,6 @@ html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
 /* Curvas fortes do Emil Kowalski (emil-design-eng): ease-out para entrar,
    ease-in-out para o que se move na tela. */
 .tcrm-mesa {
-  --tcrm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --tcrm-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   animation: tcrm-mesa-entra 200ms var(--tcrm-ease-out);
 }
 /* Modal fica centrado e nasce de scale(0.96), nunca de 0. */

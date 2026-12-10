@@ -1,7 +1,15 @@
 import { linksParaExibir } from "@/lib/leads/links-de-contato";
 import type { Lead } from "@/lib/types/leads";
 
-type DadosDoContato = Pick<Lead, "contact_phone" | "contact_email" | "contact_links">;
+type DadosDoContato = Pick<
+  Lead,
+  | "contact_phone"
+  | "contact_email"
+  | "contact_links"
+  | "contact_moto"
+  | "contact_credito"
+  | "contact_credito_em"
+>;
 
 /** A linha de `contacts` como o quadro a lê — as colunas que esta regra usa. */
 export interface LinhaDoContatoNoQuadro {
@@ -35,10 +43,20 @@ export function anexarDadosDoContato(leads: Lead[], contatos: LinhaDoContatoNoQu
   for (const contato of contatos) {
     if (contato.is_anonymized) continue;
     const links = linksParaExibir(contato.custom_fields);
+    const texto = (chave: string) => {
+      const v = contato.custom_fields?.[chave];
+      return typeof v === "string" && v ? v : null;
+    };
+    const moto = texto("moto_interesse");
+    const credito = texto("situacao_credito");
+    const creditoEm = texto("situacao_credito_em");
     const dados: DadosDoContato = {
       ...(contato.phone_number ? { contact_phone: contato.phone_number } : {}),
       ...(contato.email ? { contact_email: contato.email } : {}),
       ...(links.length > 0 ? { contact_links: links } : {}),
+      ...(moto ? { contact_moto: moto } : {}),
+      ...(credito ? { contact_credito: credito } : {}),
+      ...(creditoEm ? { contact_credito_em: creditoEm } : {}),
     };
     if (Object.keys(dados).length > 0) porContato.set(contato.id, dados);
   }

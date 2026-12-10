@@ -227,10 +227,10 @@ export const NAV_CATALOG = [
     // configurados" e o botão embaixo dizia "Criar meu primeiro funil".
     //
     // Ficou "Funis" porque é o que esta tela É: a lista dos funis, de onde se
-    // abre o quadro de cada um. "Pipeline" é palavra de quem construiu o
-    // sistema; "funil de vendas" é palavra de quem vende.
+    // abre o quadro de cada um. TurboCRM: o dono da loja escolheu "Pipeline",
+    // que é como a equipe dele chama o quadro (09/12/2026).
     href: "/app/kanban",
-    label: "Funis",
+    label: "Pipeline",
     description: "Seus funis de venda — clique em um para abrir o quadro de clientes.",
     icon: "Kanban",
     group: "crm",
@@ -376,10 +376,9 @@ export const NAV_CATALOG = [
     // atendente de IA, dentro do Inbox. O humano não abre esta tela para
     // vender — abre para cadastrar o que vende.
     href: "/app/products",
-    // TurboCRM: na loja de motos o catálogo é o ESTOQUE, e o consultor oferece
-    // a moto daqui pela conversa — então fica no menu.
-    label: "Estoque",
-    description: "As motos da loja, com fotos e preço, para oferecer pela conversa.",
+    // TurboCRM: o consultor oferece a moto daqui pela conversa, então fica no menu.
+    label: "Catálogo",
+    description: "As motos da loja, com fotos, ficha e preço, para oferecer pela conversa.",
     icon: "Storefront",
     group: "crm",
     section: "Preparar a venda",

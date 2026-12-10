@@ -229,7 +229,7 @@ export function PublicacaoDoFeed({ post, indice }: { post: PostDoFeed; indice: n
   return (
     <article
       className={cn(
-        "tcrm-cartao-inicio tcrm-surgir-suave rounded-[1.75rem] border p-4",
+        "tcrm-cartao-inicio tcrm-surgir-suave rounded-xl border p-4",
         venda && "tcrm-post-venda",
         post.pinned && "tcrm-post-fixado",
       )}

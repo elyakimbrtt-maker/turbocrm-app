@@ -50,9 +50,9 @@ export function PaginaInicial() {
         <NovaPublicacao />
 
         {feed.isLoading ? (
-          [0, 1, 2].map((i) => <div key={i} className="tcrm-cartao-inicio h-40 animate-pulse rounded-[1.75rem] border" aria-hidden />)
+          [0, 1, 2].map((i) => <div key={i} className="tcrm-cartao-inicio h-40 animate-pulse rounded-xl border" aria-hidden />)
         ) : posts.length === 0 ? (
-          <div className="tcrm-cartao-inicio flex flex-col items-center gap-2 rounded-[1.75rem] border px-6 py-12 text-center">
+          <div className="tcrm-cartao-inicio flex flex-col items-center gap-2 rounded-xl border px-6 py-12 text-center">
             <Confetti size={36} className="text-accent" aria-hidden />
             <p className="font-semibold">{t("O feed da equipe começa aqui")}</p>
             <p className="max-w-sm text-sm text-text-muted">

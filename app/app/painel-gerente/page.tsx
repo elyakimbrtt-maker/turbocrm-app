@@ -25,7 +25,6 @@ export default async function PainelGerentePage() {
         <CabecalhoDaPagina
           titulo="Painel do gerente"
           descricao="Como a loja está no mês e o que cada vendedor fez."
-          secao="Comercial"
         />
       </div>
       <PainelDoGerente />

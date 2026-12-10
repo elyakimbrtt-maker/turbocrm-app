@@ -44,12 +44,9 @@ import { OpenConversationProvider } from "@/hooks/notifications/OpenConversation
 import {
   ArrowsClockwise,
   CaretLeft,
-  ChatCircle,
   ChatsTeardrop,
   IdentificationCard,
-  Lightning,
   MagnifyingGlass,
-  ShieldCheck,
   X,
 } from "@/lib/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -982,7 +979,7 @@ export function InboxLayout({
         )}
       >
         {/* TurboCRM: título da coluna com o "atualizar" (Figma "Título da lista"). */}
-        <div className="flex items-center justify-between px-5 pt-5">
+        <div className="flex items-center justify-between px-3 pt-3">
           <h2 className="text-[0.95rem] font-semibold">{t("Conversas")}</h2>
           <button
             type="button"
@@ -1223,36 +1220,14 @@ export function InboxLayout({
             {t("Conversa não encontrada ou fora do seu acesso.")}
           </div>
         ) : (
-          // TurboCRM: estado vazio do Figma ("Conversa não selecionada").
-          <div className="flex h-full flex-col">
-            <div className="flex h-[4.5rem] shrink-0 items-center gap-2.5 border-b border-border px-6 text-sm text-text-muted">
-              <ChatCircle size={17} aria-hidden />
-              {t("Conversa")}
-            </div>
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
-              <div aria-hidden className="tcrm-orbita relative mb-8 flex h-40 w-44 items-center justify-center">
-                <span className="absolute h-44 w-44 rounded-full border border-border" />
-                <span className="absolute h-[8.6rem] w-[8.6rem] rounded-full border border-border" />
-                <span className="absolute top-[1.9rem] left-[1.9rem] h-1.5 w-1.5 rounded-full bg-accent" />
-                <span className="tcrm-cartao-icone relative flex h-[5.5rem] w-[6.1rem] items-center justify-center rounded-3xl border">
-                  <ChatsTeardrop size={38} aria-hidden className="text-text-muted" />
-                  <span className="absolute -right-3 -bottom-3 flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white shadow-lg">
-                    <Lightning size={16} weight="fill" aria-hidden />
-                  </span>
-                </span>
-              </div>
-              <p className="text-xl font-medium">{t("Selecione uma conversa")}</p>
-              <p className="mt-3 text-sm text-text-muted">{t("Seu próximo atendimento começa aqui.")}</p>
-              <p className="mt-7 flex items-center gap-2 text-xs text-text-muted">
-                {t("Ou navegue com")}
-                <kbd className="rounded-md border border-border px-2 py-0.5">J</kbd>
-                {t("e")}
-                <kbd className="rounded-md border border-border px-2 py-0.5">K</kbd>
-              </p>
-            </div>
-            <p className="flex h-11 shrink-0 items-center justify-center gap-2 text-[0.7rem] text-text-muted">
-              <ShieldCheck size={13} aria-hidden />
-              {t("Seus dados seguros, em cada conversa.")}
+          <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+            <ChatsTeardrop size={32} aria-hidden className="mb-4 text-text-subtle" />
+            <p className="text-base font-medium">{t("Selecione uma conversa")}</p>
+            <p className="mt-2 flex items-center gap-2 text-xs text-text-muted">
+              {t("Ou navegue com")}
+              <kbd className="rounded-md border border-border px-2 py-0.5">J</kbd>
+              {t("e")}
+              <kbd className="rounded-md border border-border px-2 py-0.5">K</kbd>
             </p>
           </div>
         )}

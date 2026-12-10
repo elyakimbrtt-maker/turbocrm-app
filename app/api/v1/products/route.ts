@@ -29,11 +29,28 @@ import {
 import { moedaDaOrganizacao } from "@/lib/catalogo/moeda-da-org";
 import { guardarFotosPorUrl } from "@/lib/catalogo/fotos-por-url";
 import { apagarDoBucket } from "@/lib/catalogo/fotos-no-bucket";
-import { COLUNAS_DO_PRODUTO, produtoCreateSchema } from "@/lib/schemas/produtos";
+import { BUCKET_DAS_FOTOS, fotoPertenceAoProduto } from "@/lib/catalogo/fotos";
+import { COLUNAS_DO_PRODUTO, produtoCreateSchema, type Produto } from "@/lib/schemas/produtos";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
+
+/**
+ * `?capas=1`: cada produto leva `capa_url`, a URL assinada (1 h) da primeira
+ * foto. O seletor da conversa pede assim; quem não pede não paga a assinatura.
+ */
+async function comCapa(produtos: Produto[], orgId: string) {
+  const capaDe = (p: Produto) => (p.fotos ?? []).find((c) => fotoPertenceAoProduto(c, orgId, p.id));
+  const caminhos = produtos.flatMap((p) => capaDe(p) ?? []);
+  const urls = new Map<string, string>();
+  if (caminhos.length > 0) {
+    const { data } = await createAdminClient().storage.from(BUCKET_DAS_FOTOS).createSignedUrls(caminhos, 3600);
+    for (const a of data ?? []) if (a.path && a.signedUrl) urls.set(a.path, a.signedUrl);
+  }
+  return produtos.map((p) => ({ ...p, capa_url: urls.get(capaDe(p) ?? "") ?? null }));
+}
 
 export async function GET(req: NextRequest): Promise<Response> {
   const requestId = randomUUID();
@@ -89,6 +106,9 @@ export async function GET(req: NextRequest): Promise<Response> {
     });
   }
   if (error) return fail("internal_error", "Erro ao listar os produtos.", 500, { requestId });
+  if (params.get("capas") === "1") {
+    return ok(await comCapa((data ?? []) as unknown as Produto[], authz.org.orgId), { requestId });
+  }
   if (!paginado) return ok(data ?? [], { requestId });
   const total = count ?? null;
   return ok(data ?? [], {

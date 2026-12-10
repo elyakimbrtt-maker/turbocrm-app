@@ -118,7 +118,7 @@ function Indicador({
 }) {
   return (
     <div
-      className={cn("tcrm-cartao-inicio tcrm-surgir-suave tcrm-elevar flex flex-col gap-2 rounded-[1.5rem] border p-4", alerta && "tcrm-indicador-alerta")}
+      className={cn("tcrm-cartao-inicio tcrm-surgir-suave tcrm-elevar flex flex-col gap-2 rounded-xl border p-4", alerta && "tcrm-indicador-alerta")}
       style={{ ["--i" as string]: indice }}
     >
       <div className="flex items-center justify-between">
@@ -147,7 +147,7 @@ function GraficoDoMes({ serie, mes }: { serie: Array<{ dia: string; vendas: numb
   const maximo = Math.max(1, ...serie.map((s) => s.vendas));
   const hoje = new Date().getDate();
   return (
-    <section className="tcrm-cartao-inicio tcrm-surgir-suave rounded-[1.5rem] border p-5" style={{ ["--i" as string]: 6 }}>
+    <section className="tcrm-cartao-inicio tcrm-surgir-suave rounded-xl border p-5" style={{ ["--i" as string]: 6 }}>
       <h2 className="mb-4 text-sm font-semibold">{t("Vendas por dia no mês")}</h2>
       <div className="flex h-36 items-end gap-[3px]" role="img" aria-label={t("Gráfico de vendas por dia")}>
         {Array.from({ length: dias }, (_, i) => {
@@ -193,7 +193,7 @@ function AlertaDeParados({
   if (acima.length === 0) return null;
   return (
     <section
-      className="tcrm-alerta-parados tcrm-surgir-suave rounded-[1.5rem] border p-4"
+      className="tcrm-alerta-parados tcrm-surgir-suave rounded-xl border p-4"
       style={{ ["--i" as string]: 5 }}
       aria-labelledby="titulo-alerta-parados"
     >
@@ -242,7 +242,7 @@ function LinhaDoVendedor({ v, indice }: { v: IndicadoresDoVendedor; indice: numb
   const pendentes = v.followups_hoje + v.followups_atrasados;
   return (
     <li
-      className="tcrm-cartao-inicio tcrm-surgir-suave rounded-[1.5rem] border p-4"
+      className="tcrm-cartao-inicio tcrm-surgir-suave rounded-xl border p-4"
       style={{ ["--i" as string]: Math.min(indice + 7, 14) }}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -396,7 +396,7 @@ export function PainelDoGerente() {
 
       {periodo === "personalizado" && (
         <form
-          className="tcrm-cartao-inicio tcrm-surgir-suave flex flex-wrap items-end gap-3 rounded-[1.5rem] border p-4"
+          className="tcrm-cartao-inicio tcrm-surgir-suave flex flex-wrap items-end gap-3 rounded-xl border p-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (rascunhoValido) setIntervalo(rascunho);
@@ -435,13 +435,13 @@ export function PainelDoGerente() {
       {isLoading || !data ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="tcrm-cartao-inicio h-32 animate-pulse rounded-[1.5rem] border" aria-hidden />
+            <div key={i} className="tcrm-cartao-inicio h-32 animate-pulse rounded-xl border" aria-hidden />
           ))}
         </div>
       ) : (
         <>
           {/* A loja no mês: a pergunta que o gerente faz primeiro. */}
-          <section className="tcrm-cartao-inicio tcrm-faixa-loja tcrm-surgir-suave rounded-[1.75rem] border p-5" aria-label={t("A loja no mês")}>
+          <section className="tcrm-cartao-inicio tcrm-surgir-suave rounded-xl border p-5" aria-label={t("A loja no mês")}>
             <div className="grid gap-5 md:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <span className="flex items-center gap-2 text-sm font-medium text-text-muted">
@@ -528,7 +528,7 @@ export function PainelDoGerente() {
               </span>
             </div>
             {vendedores.length === 0 && (
-              <p className="tcrm-cartao-inicio rounded-[1.5rem] border p-5 text-sm text-text-muted">
+              <p className="tcrm-cartao-inicio rounded-xl border p-5 text-sm text-text-muted">
                 {t("Nenhum atendente na equipe ainda. Convide os vendedores com o papel Atendente em Equipe › Convidar — gerentes e administradores não entram no painel.")}
               </p>
             )}

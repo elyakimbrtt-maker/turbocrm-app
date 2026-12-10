@@ -51,6 +51,14 @@ const atkinson = localFont({
   variable: "--font-atkinson",
 });
 
+// TurboCRM: a fonte da interface (ver `body` em turbocrm.css). Variável, um arquivo só.
+const turboSans = localFont({
+  src: "./fonts/ibm-plex-sans-300-700-latin.woff2",
+  weight: "300 700",
+  display: "swap",
+  variable: "--font-turbo",
+});
+
 const plexMono = localFont({
   src: [
     { path: "./fonts/ibm-plex-mono-400-latin-latin-ext.woff2", weight: "400", style: "normal" },
@@ -165,7 +173,7 @@ export const viewport: Viewport = {
 
 // Inline FOUC-prevention. Conteúdo é string literal estática (zero input do usuário),
 // portanto seguro. Lê localStorage + prefers-color-scheme antes do primeiro paint.
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('deskcomm-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var r=(s==='dark'||s==='light')?s:((s==='system'||!s)&&d?'dark':'light');document.documentElement.setAttribute('data-theme',r);}catch(e){document.documentElement.setAttribute('data-theme','light');}try{var f=localStorage.getItem('turbocrm-fundo');var i=f==='proprio'&&localStorage.getItem('turbocrm-fundo-imagem');if(i&&i.indexOf('data:image/jpeg;base64,')===0){var s=document.createElement('style');s.id='tcrm-fundo-proprio';s.textContent=':root{--tcrm-fundo-proprio:url("'+i+'")}';document.head.appendChild(s);}else if(f==='proprio'){f='luz';}document.documentElement.setAttribute('data-fundo',f==='onda'||f==='nenhum'||f==='proprio'?f:'luz');}catch(e){document.documentElement.setAttribute('data-fundo','luz');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('deskcomm-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var r=(s==='dark'||s==='light')?s:((s==='system'||!s)&&d?'dark':'light');document.documentElement.setAttribute('data-theme',r);}catch(e){document.documentElement.setAttribute('data-theme','light');}try{var f=localStorage.getItem('turbocrm-fundo');var i=f==='proprio'&&localStorage.getItem('turbocrm-fundo-imagem');if(i&&i.indexOf('data:image/jpeg;base64,')===0){var s=document.createElement('style');s.id='tcrm-fundo-proprio';s.textContent=':root{--tcrm-fundo-proprio:url("'+i+'")}';document.head.appendChild(s);}else if(f==='proprio'){f='nenhum';}document.documentElement.setAttribute('data-fundo',f==='luz'||f==='onda'||f==='proprio'?f:'nenhum');}catch(e){document.documentElement.setAttribute('data-fundo','nenhum');}})();`;
 
 /**
  * Motivos já registrados neste processo. `EstiloDaMarca` roda em TODA
@@ -338,7 +346,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="pt-BR"
       data-theme="light"
       suppressHydrationWarning
-      className={`${atkinson.variable} ${plexMono.variable}`}
+      className={`${atkinson.variable} ${turboSans.variable} ${plexMono.variable}`}
     >
       <head>
         {/* Primeiro de tudo: a cor da instalação, antes do CSS e do script de tema. */}

@@ -16,6 +16,8 @@ import {
 } from "@/lib/catalogo/edicao-do-produto";
 import type { Produto } from "@/lib/schemas/produtos";
 
+import { FichaTecnica } from "./_ficha";
+
 /**
  * O FORMULÁRIO DE EDIÇÃO — o que a tela nunca teve.
  *
@@ -64,7 +66,7 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
   }
 
   return (
-    <div className="border-t bg-muted/30 p-3" data-testid={`edicao-${produto.codigo}`}>
+    <div data-testid={`edicao-${produto.codigo}`}>
       {somenteLeitura ? (
         <p
           className="mb-3 rounded-md border border-warning bg-warning-bg p-3 text-sm text-warning-fg"
@@ -150,6 +152,12 @@ export function EdicaoDoProduto({ produto, aoFechar }: { produto: Produto; aoFec
           />
         </label>
       </div>
+
+      <FichaTecnica
+        valor={rascunho.especificacoes}
+        onChange={(especificacoes) => setRascunho({ ...rascunho, especificacoes })}
+        desabilitado={desabilitado}
+      />
 
       <label className="mt-3 flex items-center gap-2 text-sm">
         <input

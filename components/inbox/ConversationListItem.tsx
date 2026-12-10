@@ -365,7 +365,7 @@ export function ConversationListItem({
             >
               {queuePosition}º
             </span>
-            <span className="text-[11px] text-text-muted">
+            <span className="truncate text-[11px] text-text-muted">
               {waitingLabel(conversation, t, localeDaData)}
             </span>
           </div>

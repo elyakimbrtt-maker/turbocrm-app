@@ -146,6 +146,14 @@ export interface Lead {
   contact_email?: string;
   contact_links?: Array<{ tipo: string; href: string }>;
   /**
+   * TurboCRM, derivados do CONTATO: moto(s) de interesse separadas por vírgula, a
+   * situação do crédito e quando ela foi decidida (migration 9911). São do cliente,
+   * não do negócio: seguem valendo depois que o card muda de etapa.
+   */
+  contact_moto?: string;
+  contact_credito?: string;
+  contact_credito_em?: string;
+  /**
    * Derivado (não é coluna): os marcadores das CONVERSAS do contato deste
    * negócio — a terceira caixa, "Tags da conversa" no painel do Inbox, onde a
    * IA também escreve. União de TODAS as conversas do contato, não só da mais

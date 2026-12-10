@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { especificacoesSchema, type Especificacao } from "@/lib/catalogo/especificacoes";
 import { MAXIMO_DE_FOTOS } from "@/lib/catalogo/fotos";
 
 /**
@@ -172,10 +173,24 @@ export const produtoCreateSchema = z.object({
   imagem_url: z.string().trim().url().max(2000).optional(),
   /** As URLs das fotos, na ordem da capa (ver `fotos` acima). */
   fotos: fotos.optional(),
+  /** A ficha técnica (ano, km, cor…), na ordem em que vai ao cliente. */
+  especificacoes: especificacoesSchema.optional(),
 });
 
-/** Tudo opcional: o PATCH muda o que veio e não encosta no resto. */
-export const produtoPatchSchema = produtoCreateSchema.partial();
+/**
+ * Tudo opcional: o PATCH muda o que veio e não encosta no resto.
+ *
+ * Os três campos com `.default()` são redeclarados SEM ele: no Zod 4 o default
+ * sobrevive ao `.partial()`, e corrigir só o preço zerava o estoque e reativava
+ * o produto.
+ */
+export const produtoPatchSchema = produtoCreateSchema
+  .extend({
+    controla_estoque: z.boolean(),
+    quantidade: z.number().int().min(0),
+    ativo: z.boolean(),
+  })
+  .partial();
 
 export type ProdutoCreate = z.infer<typeof produtoCreateSchema>;
 export type ProdutoPatch = z.infer<typeof produtoPatchSchema>;
@@ -197,10 +212,11 @@ export interface Produto {
   imagem_url: string | null;
   /** Caminhos em `catalog-photos`, na ordem da tela (migration 0390). */
   fotos: string[];
+  especificacoes?: Especificacao[];
   updated_at: string;
 }
 
 /** As colunas que a tela e a rota leem — uma lista, não duas. */
 export const COLUNAS_DO_PRODUTO =
   "id, codigo, nome, descricao, marca, categoria, preco_cents, moeda, custo_cents, " +
-  "controla_estoque, quantidade, ativo, origem, imagem_url, fotos, updated_at";
+  "controla_estoque, quantidade, ativo, origem, imagem_url, fotos, especificacoes, updated_at";

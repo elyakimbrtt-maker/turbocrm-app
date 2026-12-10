@@ -15,15 +15,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PontoDaEtiqueta } from "@/components/tags/PontoDaEtiqueta";
-import { useUser } from "@/hooks/auth/AuthProvider";
+import { useActiveOrg, useUser } from "@/hooks/auth/AuthProvider";
+import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
+import { ROLE_RANK } from "@/lib/auth/types";
+import { separarModelos } from "@/lib/turbocrm/modelo-de-interesse";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useAssignableAgents } from "@/hooks/kanban/useAssignableAgents";
 import type { Lead, OwnerKind } from "@/lib/types/leads";
 import { marcadoresDoCard } from "@/lib/kanban/marcadores-do-card";
+import { LerConversasAntigas } from "./LerConversasAntigas";
 import { OwnerBadge } from "./OwnerBadge";
 import {
   agentOwnerFilter,
   marcadoresDoFiltro,
+  mesDoLead,
   parseAgentOwnerFilter,
   type LeadFilters,
 } from "@/lib/kanban/filters";
@@ -42,6 +47,26 @@ interface FilterBarProps {
    * de categoria não teria o que oferecer.
    */
   settings?: Record<string, unknown>;
+  /**
+   * TurboCRM: na Lista o quadro não é lido; abrir moto ou mês é o que pede os
+   * negócios, porque é deles que saem as opções.
+   */
+  onPrecisaDosLeads?: () => void;
+  /** TurboCRM: quantos negócios o filtro achou; aparece junto de "Limpar filtros". */
+  achados?: number;
+}
+
+const CREDITOS: Array<{ value: LeadFilters["credito"]; label: string }> = [
+  { value: undefined, label: "Todos" },
+  { value: "aprovado", label: "Aprovados" },
+  { value: "negativado", label: "Negativados" },
+];
+
+/** Quantas vezes cada valor aparece, do mais citado para o menos. */
+function contar(valores: string[]): Array<[string, number]> {
+  const n = new Map<string, number>();
+  for (const v of valores) n.set(v, (n.get(v) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
 }
 
 const STATUS_OPTIONS: Array<{ value: NonNullable<LeadFilters["status"]>; label: string }> = [
@@ -51,9 +76,12 @@ const STATUS_OPTIONS: Array<{ value: NonNullable<LeadFilters["status"]>; label: 
   { value: "lost", label: "Perdidos" },
 ];
 
-export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps) {
+export function FilterBar({ filters, onChange, leads, settings, onPrecisaDosLeads, achados }: FilterBarProps) {
   const t = useT();
   const user = useUser();
+  const papel = useActiveOrg()?.role;
+  const idioma = useTagDeIdioma();
+  const [maisFiltros, setMaisFiltros] = useState(false);
   const { data: members } = useAssignableMembers(true);
   const { data: agents } = useAssignableAgents(true);
   const [searchInput, setSearchInput] = useState(filters.search ?? "");
@@ -189,15 +217,120 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
   const motivoLabel = filters.lostReason ? rotuloDoMotivo(filters.lostReason) : t("Todos");
   const categoriaLabel = filters.lostCategory ?? t("Todas");
 
+  const motos = filters.motos ?? [];
+  const opcoesDeMoto = useMemo(() => contar(leads.flatMap((l) => separarModelos(l.contact_moto))), [leads]);
+  const alternaMoto = (moto: string) => {
+    const proximas = motos.includes(moto) ? motos.filter((m) => m !== moto) : [...motos, moto];
+    onChange({ ...filters, motos: proximas.length > 0 ? proximas : undefined });
+  };
+  // Os meses que existem dentro do que já foi escolhido, do mais novo para o mais antigo.
+  const opcoesDeMes = useMemo(
+    () =>
+      contar(
+        leads
+          .filter((l) => !filters.credito || l.contact_credito === filters.credito)
+          .filter((l) => !filters.status || filters.status === "all" || l.status === filters.status)
+          .map((l) => mesDoLead(l, { credito: filters.credito, status: filters.status }))
+          .filter((m): m is string => m !== null),
+      ).sort((a, b) => b[0].localeCompare(a[0])),
+    [leads, filters.credito, filters.status],
+  );
+  const nomeDoMes = (mes: string) => {
+    const [ano, m] = mes.split("-").map(Number);
+    return new Intl.DateTimeFormat(idioma, { month: "long", year: "numeric" }).format(new Date(ano!, m! - 1, 1));
+  };
+  // O mês muda de pergunta conforme o filtro, então o menu diz qual é.
+  const perguntaDoMes =
+    filters.credito === "aprovado"
+      ? t("Aprovados no mês")
+      : filters.credito === "negativado"
+        ? t("Negativados no mês")
+        : filters.status === "won" || filters.status === "lost"
+          ? t("Fechados no mês")
+          : t("Entraram no mês");
+  const avancadosAtivos =
+    (!!filters.status && filters.status !== "all") || marcadoresEscolhidos.length > 0 || !!filters.overdueOnly;
+  const mostraAvancados = maisFiltros || avancadosAtivos;
+
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface p-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Input
         type="search"
-        placeholder={t("Buscar por título…")}
+        placeholder={t("Buscar por nome ou telefone")}
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
-        className="h-9 w-full sm:w-64"
+        className="h-9 w-full sm:w-56"
       />
+
+      <div className="flex rounded-lg border border-border p-0.5" role="group" aria-label={t("Situação do crédito")}>
+        {CREDITOS.map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            aria-pressed={filters.credito === c.value}
+            // O mês é de outra data quando o crédito muda: some junto, senão a lista zera sem motivo.
+            onClick={() => onChange({ ...filters, credito: c.value, mes: undefined })}
+            data-testid={`filtro-credito-${c.value ?? "todos"}`}
+            className={cn(
+              "h-8 rounded-md px-3 text-sm transition-colors",
+              filters.credito === c.value ? "bg-surface-elevated font-medium text-text" : "text-text-muted hover:text-text",
+            )}
+          >
+            {t(c.label)}
+          </button>
+        ))}
+      </div>
+
+      <DropdownMenu onOpenChange={(v) => v && onPrecisaDosLeads?.()}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" data-testid="filtro-moto" className={cn(motos.length > 0 && "border-border-strong")}>
+            {t("Moto")}: {motos.length === 0 ? t("todas") : motos.length === 1 ? motos[0] : `${motos[0]} +${motos.length - 1}`}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="max-h-80 overflow-y-auto">
+          <DropdownMenuItem onClick={() => onChange({ ...filters, motos: undefined })}>{t("Todas")}</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {opcoesDeMoto.length === 0 ? (
+            <p className="max-w-56 px-2 py-1.5 text-xs text-text-muted">{t("Nenhum cliente com moto anotada ainda.")}</p>
+          ) : null}
+          {opcoesDeMoto.map(([moto, n]) => (
+            <DropdownMenuCheckboxItem
+              key={moto}
+              checked={motos.includes(moto)}
+              onCheckedChange={() => alternaMoto(moto)}
+              onSelect={(e) => e.preventDefault()}
+            >
+              <span className="mr-4">{moto}</span>
+              <span className="ml-auto text-xs tabular-nums text-text-subtle">{n}</span>
+            </DropdownMenuCheckboxItem>
+          ))}
+          {papel && ROLE_RANK[papel] >= ROLE_RANK.manager ? (
+            <>
+              <DropdownMenuSeparator />
+              <LerConversasAntigas />
+            </>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <DropdownMenu onOpenChange={(v) => v && onPrecisaDosLeads?.()}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" data-testid="filtro-mes" className={cn(filters.mes && "border-border-strong")}>
+            {t("Mês")}: {filters.mes ? nomeDoMes(filters.mes) : t("todos")}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="max-h-80 overflow-y-auto">
+          <DropdownMenuLabel>{perguntaDoMes}</DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => onChange({ ...filters, mes: undefined })}>{t("Todos")}</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {opcoesDeMes.map(([mes, n]) => (
+            <DropdownMenuItem key={mes} onClick={() => onChange({ ...filters, mes })} data-testid={`filtro-mes-${mes}`}>
+              <span className="mr-4 first-letter:uppercase">{nomeDoMes(mes)}</span>
+              <span className="ml-auto text-xs tabular-nums text-text-subtle">{n}</span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -244,6 +377,19 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-expanded={mostraAvancados}
+        onClick={() => setMaisFiltros((v) => !v)}
+        className={cn(avancadosAtivos && "hidden")}
+        data-testid="mais-filtros"
+      >
+        {mostraAvancados ? t("Menos filtros") : t("Mais filtros")}
+      </Button>
+
+      {mostraAvancados ? (
+      <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm">
@@ -254,7 +400,7 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
           {STATUS_OPTIONS.map((o) => (
             <DropdownMenuItem
               key={o.value}
-              onClick={() => onChange({ ...filters, status: o.value })}
+              onClick={() => onChange({ ...filters, status: o.value, mes: undefined })}
             >
               {t(o.label)}
             </DropdownMenuItem>
@@ -378,6 +524,8 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
         />
         {t("Apenas atrasados")}
       </label>
+      </>
+      ) : null}
 
       {(filters.search ||
         filters.owner ||
@@ -385,17 +533,27 @@ export function FilterBar({ filters, onChange, leads, settings }: FilterBarProps
         filters.overdueOnly ||
         filters.lostReason ||
         filters.lostCategory ||
+        filters.credito ||
+        motos.length > 0 ||
+        filters.mes ||
         (filters.status && filters.status !== "all")) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setSearchInput("");
-            onChange({ status: "all" });
-          }}
-        >
-          {t("Limpar filtros")}
-        </Button>
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setSearchInput("");
+              onChange({ status: "all" });
+            }}
+          >
+            {t("Limpar filtros")}
+          </Button>
+          {achados !== undefined ? (
+            <span role="status" className="text-sm tabular-nums text-text-muted" data-testid="filtro-achados">
+              {achados === 1 ? t("1 encontrado") : t("{n} encontrados").replace("{n}", String(achados))}
+            </span>
+          ) : null}
+        </>
       )}
     </div>
   );

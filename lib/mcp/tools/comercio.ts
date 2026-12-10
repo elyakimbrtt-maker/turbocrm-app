@@ -9,6 +9,7 @@
  * Service role bypassa RLS: TODA query filtra `organization_id` manualmente, e a
  * fonte é sempre `ctx.organizationId` (token/cookie), NUNCA o input.
  */
+import { lerEspecificacoes, textoDasEspecificacoes } from "@/lib/catalogo/especificacoes";
 import { z } from "zod";
 
 import type { McpToolDefinition } from "../types";
@@ -250,7 +251,7 @@ export const crmSearchProducts: McpToolDefinition<typeof produtosInputShape> = {
       const { data: lote, error, count } = await ctx.supabase
         .from("catalog_products")
         .select(
-          "id, codigo, nome, descricao, marca, categoria, preco_cents, moeda, controla_estoque, quantidade, ativo, fotos",
+          "id, codigo, nome, descricao, marca, categoria, preco_cents, moeda, controla_estoque, quantidade, ativo, fotos, especificacoes",
           { count: "exact" },
         )
         .eq("organization_id", ctx.organizationId)
@@ -294,6 +295,7 @@ export const crmSearchProducts: McpToolDefinition<typeof produtosInputShape> = {
       controla_estoque: boolean;
       quantidade: number;
       fotos: string[] | null;
+      especificacoes?: unknown;
     };
 
     const { achados, ignorados } = buscarComRelaxamento((data ?? []) as Linha[], input.termo);
@@ -360,6 +362,9 @@ export const crmSearchProducts: McpToolDefinition<typeof produtosInputShape> = {
         preco_cents: produto.preco_cents,
         ...(produto.marca ? { marca: produto.marca } : {}),
         ...(produto.descricao ? { descricao: produto.descricao } : {}),
+        ...(lerEspecificacoes(produto.especificacoes).length > 0
+          ? { especificacoes: textoDasEspecificacoes(lerEspecificacoes(produto.especificacoes)) }
+          : {}),
         disponivel: !produto.controla_estoque || produto.quantidade > 0,
         // Quantas fotos, e não quais: o caminho é vocabulário interno e a URL
         // assinada expira. Quem manda a foto é o `send_message` do agente, com

@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useAssignableMembers } from "@/hooks/inbox/useAssignableMembers";
 import { useTagDeIdioma } from "@/hooks/i18n/useLocaleDeData";
 import { useT } from "@/hooks/i18n/useT";
-import { useLeadsPaginados } from "@/hooks/kanban/useLeadsPaginados";
+import { LEADS_POR_PAGINA, useLeadsPaginados } from "@/hooks/kanban/useLeadsPaginados";
 import { atalhosDoFunil } from "@/lib/leads/atalhos-do-card";
-import type { LeadFilters } from "@/lib/kanban/filters";
+import { filtersToParams, type LeadFilters } from "@/lib/kanban/filters";
 import {
   type FiltroForaDaLista,
   filtrosDaLista,
@@ -38,6 +38,12 @@ interface Props {
    * sabe (`filtrosForaDaLista`) — #3172, fatia 2.
    */
   filtros?: LeadFilters;
+  /**
+   * TurboCRM: os negócios já filtrados do quadro, para os filtros que a consulta
+   * paginada não sabe fazer (crédito, moto, mês, busca…). `null` = ainda lendo.
+   * Ausente: a Lista pagina no banco, como sempre.
+   */
+  filtrados?: Lead[] | null;
 }
 
 /** Sem barra (ou barra limpa): o funil inteiro. Fora do componente para ser estável. */
@@ -79,7 +85,7 @@ const SEM_FILTRO: LeadFilters = {};
  * responsável mostrava os mesmos negócios, e quem usava concluía que o filtro
  * estava quebrado.
  */
-export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SEM_FILTRO }: Props) {
+export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SEM_FILTRO, filtrados }: Props) {
   const t = useT();
   const tag = useTagDeIdioma();
   const { data: members } = useAssignableMembers(true);
@@ -90,20 +96,33 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
 
   const daLista = useMemo(() => filtrosDaLista(filtros), [filtros]);
   const chaveDoFiltro = paramsDosFiltrosDaLista(daLista);
-  const fora = filtrosForaDaLista(filtros);
+  const fora = filtrados === undefined ? filtrosForaDaLista(filtros) : [];
+  const chaveDaPagina = filtersToParams(filtros);
 
   const [pagina, setPagina] = useState(1);
   // FILTRO NOVO É PÁGINA 1. Na página 4 de "todos", trocar para "Responsável:
   // Ana" pediria a página 4 DELA — que pode nem existir, e a tela diria
   // "nenhum negócio" para quem tem negócio. Ajuste no render, o mesmo padrão
   // do `?visao=` da página do funil.
-  const [filtroDaPagina, setFiltroDaPagina] = useState(chaveDoFiltro);
-  if (chaveDoFiltro !== filtroDaPagina) {
-    setFiltroDaPagina(chaveDoFiltro);
+  const [filtroDaPagina, setFiltroDaPagina] = useState(chaveDaPagina);
+  if (chaveDaPagina !== filtroDaPagina) {
+    setFiltroDaPagina(chaveDaPagina);
     setPagina(1);
   }
   const [dossieId, setDossieId] = useState<string | null>(null);
-  const { data, isLoading, error } = useLeadsPaginados(pipelineId, pagina, daLista);
+  const doBanco = useLeadsPaginados(filtrados === undefined ? pipelineId : null, pagina, daLista);
+  const inicio = (pagina - 1) * LEADS_POR_PAGINA;
+  const { data, isLoading, error } =
+    filtrados === undefined
+      ? doBanco
+      : {
+          data: filtrados && {
+            leads: filtrados.slice(inicio, inicio + LEADS_POR_PAGINA),
+            hasMore: filtrados.length > inicio + LEADS_POR_PAGINA,
+          },
+          isLoading: filtrados === null,
+          error: null,
+        };
 
   /** O nome do filtro como a BARRA o chama — quem leu "Tag" lá reconhece aqui. */
   const nomeDoFiltro = (f: FiltroForaDaLista): string =>
@@ -113,6 +132,9 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
       atrasados: t("Apenas atrasados"),
       motivo: t("Motivo"),
       categoria: t("Categoria"),
+      credito: t("Situação do crédito"),
+      moto: t("Moto de interesse"),
+      mes: t("Mês"),
     })[f];
 
   const leads = data?.leads ?? [];
@@ -181,7 +203,7 @@ export function ListaDoFunil({ pipelineId, pipeline: funil, stages, filtros = SE
         </div>
       ) : leads.length === 0 ? (
         <div className="rounded-md border p-6 text-center text-sm text-muted-foreground">
-          {chaveDoFiltro ? t("Nenhum negócio com este filtro.") : t("Nenhum negócio nesta página.")}
+          {chaveDaPagina ? t("Nenhum negócio com este filtro.") : t("Nenhum negócio nesta página.")}
         </div>
       ) : (
         <>

@@ -16,7 +16,7 @@ import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { fotoPertenceAoProduto, mimeDaFoto } from "@/lib/catalogo/fotos";
 import { copiarFotoNoStorage } from "@/lib/agent-engine/agent/fotos-do-produto";
-import { formatValorDoNegocio } from "@/lib/money";
+import { textoDaMoto } from "@/lib/catalogo/texto-do-produto";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -26,20 +26,6 @@ interface RouteCtx {
 }
 
 const corpoSchema = z.object({ product_id: z.string().uuid() });
-
-/** Nome, preço e descrição — o texto que vai de legenda na primeira foto. */
-export function textoDaMoto(p: {
-  nome: string;
-  marca: string | null;
-  descricao: string | null;
-  preco_cents: number | null;
-  moeda: string | null;
-}): string {
-  const titulo = [p.marca, p.nome].filter(Boolean).join(" ");
-  const preco =
-    p.preco_cents != null ? formatValorDoNegocio(p.preco_cents, p.moeda ?? "BRL", { semCentavos: true }) : null;
-  return [`*${titulo}*`, preco, p.descricao?.trim()].filter(Boolean).join("\n");
-}
 
 export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
   const supportDenied = await requireSupportWrite();
@@ -71,7 +57,7 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
 
   const { data: produto } = await supabase
     .from("catalog_products")
-    .select("id, nome, marca, descricao, preco_cents, moeda, fotos")
+    .select("id, nome, marca, descricao, preco_cents, moeda, fotos, especificacoes")
     .eq("id", corpo.data.product_id)
     .eq("organization_id", orgId)
     .eq("ativo", true)

@@ -11,9 +11,8 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useTransition, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType, type MouseEvent } from "react";
 
-import { toggleSidebar } from "@/app/actions/shell/toggleSidebar";
 import { LogotipoDoProduto, SimboloDoProduto } from "@/components/branding/MarcaDoProduto";
 import { ConnectionHealthDot } from "@/components/connections/ConnectionHealthDot";
 import { ContadorDaFila } from "@/components/shell/ContadorDaFila";
@@ -43,6 +42,7 @@ import {
   Lightning,
   PuzzlePiece,
   SquaresFour,
+  Storefront,
   Target,
   UsersThree,
 } from "@/lib/ui/icons";
@@ -93,7 +93,8 @@ const GRUPOS_TURBO: GrupoTurbo[] = [
     itens: [
       { href: "/app/painel-gerente", rotulo: "Painel do gerente", icone: Target, gestor: true },
       { href: "/app/metrics", rotulo: "Dashboard", icone: SquaresFour },
-      { href: "/app/kanban", rotulo: "Funil de vendas", icone: Funnel },
+      { href: "/app/kanban", rotulo: "Pipeline", icone: Funnel },
+      { href: "/app/products", rotulo: "Catálogo", icone: Storefront, sempre: true },
       { href: "/app/agenda", rotulo: "Agenda", icone: CalendarBlank },
       { href: "/app/analise", rotulo: "Relatórios", icone: ChartLineUp },
     ],
@@ -117,6 +118,8 @@ const CHAVE_MAIS_ABERTO = "turbocrm-menu-mais-aberto";
 
 function ativo(pathname: string, href: string) {
   if (href === "/app/settings") return pathname === href;
+  // O funil abre em /app/pipelines/<id>; o item do menu é o mesmo.
+  if (href === "/app/kanban" && pathname.startsWith("/app/pipelines/")) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -124,15 +127,24 @@ export function MenuTurbo({
   collapsed,
   showCollapseControl = true,
   onNavigate,
+  onToggle,
 }: {
   collapsed: boolean;
   showCollapseControl?: boolean;
   onNavigate?: () => void;
+  onToggle?: () => void;
 }) {
   const t = useT();
-  const pathname = usePathname();
+  const caminho = usePathname();
+  // O item acende no clique, sem esperar a tela nova chegar do servidor. Quando o
+  // caminho muda, o palpite perde a validade sozinho e volta a valer a URL.
+  const [indo, setIndo] = useState<{ href: string; de: string } | null>(null);
+  const pathname = indo?.de === caminho ? indo.href : caminho;
+  function aoClicar(e: MouseEvent, href: string) {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setIndo({ href, de: caminho });
+    onNavigate?.();
+  }
   const intencao = usePrefetchPorIntencao();
-  const [isPending, startTransition] = useTransition();
   const { user, activeOrg } = useAuth();
   const brand = useMarcaDaInstalacao();
 
@@ -229,15 +241,12 @@ export function MenuTurbo({
           {...intencao(item.href)}
           title={collapsed ? t(item.rotulo) : undefined}
           aria-current={estaAtivo ? "page" : undefined}
-          onClick={onNavigate}
+          onClick={(e) => aoClicar(e, item.href)}
           data-ativo={estaAtivo ? "" : undefined}
-          className={cn(
-            "tcrm-menu-item relative flex h-11 items-center gap-3 rounded-xl px-3.5 text-sm",
-            collapsed && "justify-center px-0",
-          )}
+          className="tcrm-menu-item relative flex h-11 items-center gap-2.5 overflow-hidden rounded-lg px-2.5 text-sm md:h-9"
         >
-          <Icone size={19} weight={estaAtivo ? "fill" : "regular"} aria-hidden />
-          {!collapsed && <span className="truncate">{t(item.rotulo)}</span>}
+          <Icone size={18} weight={estaAtivo ? "fill" : "regular"} aria-hidden />
+          <span className="tcrm-menu-rotulo">{t(item.rotulo)}</span>
           {item.saude && (
             <ConnectionHealthDot className={cn(collapsed ? "absolute top-2 right-2" : "ml-auto")} />
           )}
@@ -250,7 +259,7 @@ export function MenuTurbo({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className={cn("flex items-center px-4 pt-6 pb-5", collapsed ? "justify-center" : "justify-center")}>
+      <div className={cn("flex h-16 shrink-0 items-center overflow-hidden px-5 [&>img]:shrink-0", collapsed && "justify-center px-0")}>
         {(logo || logoEscuro) && !collapsed ? (
           <>
             {/* <img> e não next/image: a URL vem de quem hospeda (ver o menu original). */}
@@ -259,7 +268,7 @@ export function MenuTurbo({
               <img
                 src={logo}
                 alt={nome}
-                className={cn("h-12 w-auto max-w-[11.5rem] object-contain", logoEscuro && "dark:hidden")}
+                className={cn("h-8 w-auto max-w-[10rem] object-contain object-left", logoEscuro && "dark:hidden")}
               />
             ) : null}
             {logoEscuro ? (
@@ -267,7 +276,7 @@ export function MenuTurbo({
               <img
                 src={logoEscuro}
                 alt={nome}
-                className="hidden h-12 w-auto max-w-[11.5rem] object-contain dark:block"
+                className="hidden h-8 w-auto max-w-[10rem] object-contain object-left dark:block"
               />
             ) : null}
           </>
@@ -286,18 +295,13 @@ export function MenuTurbo({
 
       <nav
         aria-label={t("Navegação principal")}
-        className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-4"
+        data-recolhido={collapsed ? "" : undefined}
+        className="tcrm-menu-rola min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-3 pb-4"
       >
         {grupos.map((g) => (
           <div key={g.id}>
-            {collapsed ? (
-              <div aria-hidden className="mx-2 mb-2 border-t border-border first:hidden" />
-            ) : (
-              <h2 className="mb-2 px-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-text-subtle">
-                {t(g.rotulo)}
-              </h2>
-            )}
-            <ul className="space-y-1" aria-label={collapsed ? t(g.rotulo) : undefined}>
+            <h2 className="tcrm-menu-rotulo mb-1.5 px-2.5 text-xs text-text-subtle">{t(g.rotulo)}</h2>
+            <ul className="space-y-0.5">
               {g.itens.map(renderItem)}
             </ul>
           </div>
@@ -305,44 +309,37 @@ export function MenuTurbo({
 
         {mais.length > 0 && (
           <div>
-            {collapsed ? (
-              <div aria-hidden className="mx-2 mb-2 border-t border-border" />
-            ) : null}
             <button
               type="button"
               onClick={alternarMais}
               aria-expanded={mostrarMais}
               title={collapsed ? t("Mais") : undefined}
-              className={cn(
-                "tcrm-menu-item flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm",
-                collapsed && "justify-center px-0",
-              )}
+              className="tcrm-menu-item flex h-11 w-full items-center gap-2.5 overflow-hidden rounded-lg px-2.5 text-sm md:h-9"
             >
-              <DotsThree size={19} weight="regular" aria-hidden />
-              {!collapsed && <span className="truncate">{t("Mais")}</span>}
+              <DotsThree size={18} weight="regular" aria-hidden />
+              <span className="tcrm-menu-rotulo">{t("Mais")}</span>
               {!collapsed && (
                 <CaretDown
                   size={12}
                   aria-hidden
-                  className={cn("ml-auto transition-transform", !mostrarMais && "-rotate-90")}
+                  className={cn("ml-auto transition-transform duration-base", !mostrarMais && "-rotate-90")}
                 />
               )}
             </button>
-            {mostrarMais && <ul className="mt-1 space-y-1">{mais.map(renderItem)}</ul>}
+            <div className="tcrm-abre" data-aberto={mostrarMais ? "" : undefined} inert={!mostrarMais}>
+              <ul className="min-h-0 space-y-0.5 overflow-hidden">{mais.map(renderItem)}</ul>
+            </div>
           </div>
         )}
       </nav>
 
-      <div className="space-y-3 px-4 pt-2 pb-4">
+      <div className="space-y-1 border-t border-border p-3">
         {showCollapseControl && (
           <button
             type="button"
-            disabled={isPending}
-            onClick={() => startTransition(() => toggleSidebar(collapsed))}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-lg px-3.5 py-1.5 text-xs text-text-muted transition-colors hover:text-text",
-              collapsed && "justify-center px-0",
-            )}
+            onClick={onToggle}
+            data-recolhido={collapsed ? "" : undefined}
+            className="tcrm-menu-item flex w-full items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-2 text-xs"
             aria-label={collapsed ? t("Expandir menu") : t("Recolher menu")}
           >
             {collapsed ? (
@@ -350,7 +347,7 @@ export function MenuTurbo({
             ) : (
               <CaretDoubleLeft size={16} aria-hidden />
             )}
-            {!collapsed && <span>{t("Recolher menu")}</span>}
+            <span className="tcrm-menu-rotulo">{t("Recolher menu")}</span>
           </button>
         )}
         <UserMenu variante="cartao" compacto={collapsed} />
