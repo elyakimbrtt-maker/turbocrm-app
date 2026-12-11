@@ -43,6 +43,18 @@ describe("lerPedido", () => {
     } as never);
     expect(await pedir()).toBeNull();
   });
+  it("campo auxiliar ausente ou torto não derruba o pedido", async () => {
+    vi.mocked(runModelCall).mockResolvedValue({
+      result: { toolCalls: [{ toolName: "agir", input: { acao: "criar_tarefa", titulo: "Conferir o caixa", credito: "", quando: "2026-12-11T10:00" } }], text: "" },
+    } as never);
+    expect(await pedir()).toMatchObject({ acao: "criar_tarefa", titulo: "Conferir o caixa", credito: null, resposta: "", quando: "2026-12-11T10:00" });
+  });
+  it("chamada ilegível ganha uma segunda leitura", async () => {
+    vi.mocked(runModelCall)
+      .mockResolvedValueOnce({ result: { toolCalls: [{ toolName: "agir", input: "{acao" }], text: "" } } as never)
+      .mockResolvedValueOnce({ result: { toolCalls: [], text: "Oi!" } } as never);
+    expect(await pedir()).toMatchObject({ resposta: "Oi!" });
+  });
   it("as instruções levam as etapas e as telas", () => {
     expect(instrucoes(contexto)).toContain("FOLLOW-UP");
   });

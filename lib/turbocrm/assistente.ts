@@ -12,6 +12,7 @@ import type pg from "pg";
 import { z } from "zod";
 
 import { runModelCall, tool, type LlmEdgeConfig, type ModelMessage } from "@/lib/agent-engine/edge/llm/run-model-call";
+import { logger } from "@/lib/logger";
 import { lerModelos, separarModelos } from "@/lib/turbocrm/modelo-de-interesse";
 
 const respostaShape = {
@@ -28,8 +29,8 @@ const respostaShape = {
   atrasados: z.boolean().nullable().describe("filtrar: true só se pediu negócio com previsão de fechamento vencida."),
   busca: z.string().nullable().describe("filtrar: um nome ou telefone para procurar no quadro."),
   tela: z.string().nullable().describe("abrir_tela: o endereço exato de uma das telas listadas."),
-  cliente: z.string().nullable().describe("abrir_cliente, criar_tarefa, mover_card: nome ou telefone do cliente, como foi dito."),
-  titulo: z.string().nullable().describe("criar_tarefa: o que fazer, começando por verbo."),
+  cliente: z.string().nullable().describe("abrir_cliente, criar_tarefa, mover_card: nome ou telefone do cliente, como foi dito. null quando não é cliente (banco, contador, equipe)."),
+  titulo: z.string().nullable().describe("criar_tarefa: o que fazer ou o assunto do lembrete, sempre preenchido. Ex.: Reunião com a equipe."),
   quando: z.string().nullable().describe("criar_tarefa: AAAA-MM-DDTHH:MM no relógio da loja. Sem hora dita, 09:00. Sem data, null."),
   etapa: z.string().nullable().describe("mover_card: o nome exato de uma das etapas listadas."),
 };
@@ -64,6 +65,7 @@ export function instrucoes(c: ContextoDoPedido): string {
     "- responder: conversa, dúvida que nenhuma tela resolve, falta de informação (pergunte o que falta) ou pedido que você não faz.",
     "",
     "Você não manda mensagem a cliente, não apaga nada, não troca responsável, não altera vários cards de uma vez e não vê números nem dados de clientes. Se pedirem isso, use responder e diga com franqueza; se houver uma tela para fazer à mão, use abrir_tela.",
+    'Para passar clientes de um consultor a outro, use abrir_tela com o Pipeline e explique: filtrar pelo responsável atual, "Selecionar todos", "Responsável…" na barra de baixo. Só gerente e administrador.',
     "Nunca diga que já fez algo: tarefa e mudança de etapa só acontecem depois que a pessoa confirma na tela. Nunca invente cliente, etapa ou tela.",
     `Escreva a resposta no idioma ${c.idioma}, em até duas frases, sem emoji.`,
     "",
@@ -86,20 +88,42 @@ export async function lerPedido(input: {
     role: f.de === "pessoa" ? "user" : "assistant",
     content: f.texto,
   }));
-  const { result } = await runModelCall(input.pool, input.cfg, {
-    tenantId: input.tenantId,
-    purpose: "crm_assistant",
-    system: instrucoes(input.contexto),
-    messages,
-    tools: { agir: tool({ inputSchema: respostaSchema, execute: async (args) => args }) },
-    ...(input.signal ? { abortSignal: input.signal } : {}),
-  });
-  const chamada = result.toolCalls?.find((c) => c.toolName === "agir");
-  const lido = respostaSchema.safeParse(chamada?.input);
+  // Às vezes o modelo devolve a chamada ilegível; a segunda leitura costuma vir certa.
+  for (let tentativa = 1; tentativa <= 2; tentativa += 1) {
+    const { result } = await runModelCall(input.pool, input.cfg, {
+      tenantId: input.tenantId,
+      purpose: "crm_assistant",
+      system: instrucoes(input.contexto),
+      messages,
+      tools: { agir: tool({ inputSchema: respostaSchema, execute: async (args) => args }) },
+      ...(input.signal ? { abortSignal: input.signal } : {}),
+    });
+    const chamada = result.toolCalls?.find((c) => c.toolName === "agir");
+    const lido = lerChamada(chamada?.input);
+    if (lido) return lido;
+    // Alguns modelos respondem em texto quando não há o que fazer: a resposta vale.
+    const texto = result.text?.trim();
+    if (texto) return { ...VAZIO, resposta: texto };
+    logger.warn("[assistente] chamada ilegível", { tentativa, chamou: Boolean(chamada), formato: typeof chamada?.input });
+  }
+  return null;
+}
+
+/**
+ * Só a ação é obrigatória. Campo auxiliar ausente ou fora do formato vale como
+ * não dito: o servidor já pergunta o que falta, e nada é feito sem confirmar.
+ */
+function lerChamada(entrada: unknown): PedidoLido | null {
+  const lido = respostaSchema.safeParse(entrada);
   if (lido.success) return lido.data;
-  // Alguns modelos respondem em texto quando não há o que fazer: a resposta vale.
-  const texto = result.text?.trim();
-  return texto ? ({ ...VAZIO, resposta: texto } satisfies PedidoLido) : null;
+  const acao = respostaShape.acao.safeParse((entrada as { acao?: unknown } | null | undefined)?.acao);
+  if (!acao.success) return null;
+  const ruins = new Set(lido.error.issues.map((i) => String(i.path[0])));
+  // Só os nomes dos campos: o valor é o que a pessoa digitou.
+  logger.warn("[assistente] campos fora do formato", { acao: acao.data, campos: [...ruins] });
+  const bons = Object.entries(entrada as object).filter(([campo]) => campo in VAZIO && !ruins.has(campo));
+  const pedido: PedidoLido = { ...VAZIO, ...Object.fromEntries(bons), acao: acao.data };
+  return pedido.acao === "responder" && !pedido.resposta ? null : pedido;
 }
 
 const VAZIO: PedidoLido = {
