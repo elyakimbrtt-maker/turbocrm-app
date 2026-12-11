@@ -54,6 +54,8 @@ interface FilterBarProps {
   onPrecisaDosLeads?: () => void;
   /** TurboCRM: quantos negócios o filtro achou; aparece junto de "Limpar filtros". */
   achados?: number;
+  /** TurboCRM: marca todos os abertos que o filtro achou, para a ação em lote. */
+  onSelecionarTodos?: () => void;
 }
 
 const CREDITOS: Array<{ value: LeadFilters["credito"]; label: string }> = [
@@ -76,7 +78,7 @@ const STATUS_OPTIONS: Array<{ value: NonNullable<LeadFilters["status"]>; label: 
   { value: "lost", label: "Perdidos" },
 ];
 
-export function FilterBar({ filters, onChange, leads, settings, onPrecisaDosLeads, achados }: FilterBarProps) {
+export function FilterBar({ filters, onChange, leads, settings, onPrecisaDosLeads, achados, onSelecionarTodos }: FilterBarProps) {
   const t = useT();
   const user = useUser();
   const papel = useActiveOrg()?.role;
@@ -553,6 +555,11 @@ export function FilterBar({ filters, onChange, leads, settings, onPrecisaDosLead
               {achados === 1 ? t("1 encontrado") : t("{n} encontrados").replace("{n}", String(achados))}
             </span>
           ) : null}
+          {onSelecionarTodos && (
+            <Button size="sm" variant="ghost" data-testid="selecionar-todos-do-filtro" onClick={onSelecionarTodos}>
+              {t("Selecionar todos")}
+            </Button>
+          )}
         </>
       )}
     </div>

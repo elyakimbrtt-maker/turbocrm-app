@@ -181,6 +181,30 @@ async function handleAvisoQuePedeGente(row: EventRow): Promise<HandlerResult> {
   return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "ok", detail: `sent:${sent}` };
 }
 
+/**
+ * TurboCRM: carteira passada em lote avisa UMA vez. Os eventos do mesmo lote
+ * nascem na mesma transação e por isso têm `created_at` idêntico; dois leads que
+ * chegam em seguida pelo rodízio não têm, e cada um segue com o seu aviso.
+ */
+async function posicaoNoLote(
+  row: EventRow,
+  toUserId: string | null,
+): Promise<"sozinho" | "primeiro" | "demais"> {
+  if (!row.created_at || !toUserId) return "sozinho";
+  const { data } = await createAdminClient()
+    .from("event_log")
+    .select("id")
+    .eq("organization_id", row.organization_id)
+    .eq("event_type", "lead.assigned")
+    .eq("created_at", row.created_at)
+    .eq("payload->>to_user_id", toUserId)
+    .order("id")
+    .limit(2);
+  const irmaos = (data ?? []) as Array<{ id: string }>;
+  if (irmaos.length < 2) return "sozinho";
+  return irmaos[0]!.id === row.id ? "primeiro" : "demais";
+}
+
 async function leadBits(organizationId: string, leadId: string): Promise<{
   title: string;
   ownerUserId: string | null;
@@ -284,6 +308,19 @@ export const webPushInboundHandler: EventHandler = {
 
     if (row.event_type === "lead.assigned") {
       const toUserId = typeof row.payload.to_user_id === "string" ? row.payload.to_user_id : lead.ownerUserId;
+      const lote = await posicaoNoLote(row, toUserId);
+      if (lote === "demais") {
+        return { consumer_key: WEB_PUSH_INBOUND_KEY, status: "skipped", detail: "avisado_no_lote" };
+      }
+      if (lote === "primeiro") {
+        return enviarParaUsuario(row.organization_id, toUserId, {
+          title: "Clientes passados para você",
+          body: "Uma carteira de clientes agora está com você no Pipeline.",
+          corpoSemPrevia: "Uma carteira de clientes agora está com você no Pipeline.",
+          tag: `${NOTIFY_KINDS.lead_assigned.tagPrefix}:lote`,
+          href,
+        });
+      }
       return enviarParaUsuario(row.organization_id, toUserId, {
         title: "Lead atribuído a você",
         body: truncar(lead.title),

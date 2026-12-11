@@ -281,6 +281,18 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     registraEm: "llm_calls",
   },
   {
+    id: "crm_assistant",
+    rotulo: "Assistente do balão",
+    oQueFaz:
+      "Entende o que a equipe pede no balão flutuante ('meus clientes que querem CG 160') e devolve um filtro, uma tela, uma tarefa ou uma mudança de etapa para a pessoa confirmar.",
+    papel: "atender",
+    exige: { tools: true },
+    emissor: "lib/turbocrm/assistente.ts",
+    sintomaDeFalha:
+      "O balão da assistente responde que não conseguiu agora, e a pessoa usa os filtros e menus à mão.",
+    registraEm: "llm_calls",
+  },
+  {
     id: "proposal_fill_from_conversation",
     rotulo: "Preencher proposta com a conversa",
     oQueFaz:

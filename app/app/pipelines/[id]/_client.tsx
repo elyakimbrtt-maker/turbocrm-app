@@ -563,6 +563,12 @@ export function PipelinePageClient({
         settings={data?.pipeline.settings}
         onPrecisaDosLeads={() => setAbriuOpcoes(true)}
         achados={data ? filteredLeads.length : undefined}
+        // Só os abertos: venda e perda ficam no histórico de quem as fez.
+        onSelecionarTodos={
+          !arquivado && visaoEfetiva === "quadro" && filteredLeads.some((l) => l.status === "open")
+            ? () => setSelectedIds(filteredLeads.filter((l) => l.status === "open").map((l) => l.id))
+            : undefined
+        }
       />
       </div>
       {visaoEfetiva === "lista" ? (

@@ -383,5 +383,27 @@ describe("webPushInboundHandler", () => {
       });
       fromMock.mockReset();
     });
+
+    it("carteira passada em lote: um aviso só, do primeiro evento", async () => {
+      fromMock.mockImplementation(() => {
+        const q = {
+          select: () => q,
+          eq: () => q,
+          order: () => q,
+          limit: async () => ({ data: [{ id: "a" }, { id: "b" }], error: null }),
+          maybeSingle: async () => ({ data: { title: "Pedido da Ana", owner_user_id: "u-dono", pipeline_id: "p1" }, error: null }),
+        };
+        return q;
+      });
+      enviarPushAoUsuarioMock.mockClear();
+      const evento = { ...inbound({ lead_id: "l1", to_user_id: "u-dono" }), event_type: "lead.assigned", created_at: "2026-12-10T10:00:00.123456+00:00" };
+      const segundo = await webPushInboundHandler.handle({ ...evento, id: "b" });
+      expect(segundo).toMatchObject({ status: "skipped", detail: "avisado_no_lote" });
+      expect(enviarPushAoUsuarioMock).not.toHaveBeenCalled();
+      await webPushInboundHandler.handle({ ...evento, id: "a" });
+      expect(enviarPushAoUsuarioMock).toHaveBeenCalledTimes(1);
+      expect(enviarPushAoUsuarioMock.mock.calls[0]![2]).toMatchObject({ title: "Clientes passados para você" });
+      fromMock.mockReset();
+    });
   });
 });

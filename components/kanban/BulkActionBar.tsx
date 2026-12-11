@@ -69,6 +69,8 @@ export function BulkActionBar({
   const bulk = useBulkAction(pipelineId);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loseOpen, setLoseOpen] = useState(false);
+  /** TurboCRM: passar vários de uma vez pede confirmação; um só segue direto. */
+  const [passarPara, setPassarPara] = useState<{ id: string; nome: string } | null>(null);
   const [tagInput, setTagInput] = useState("");
   // D10: só olha propostas quando a confirmação de excluir abre, e no máximo
   // 50 negócios (o mesmo teto que a rota em lote já aplica por chamada) — um
@@ -156,6 +158,7 @@ export function BulkActionBar({
       },
       {
         onSuccess: (res) => {
+          setPassarPara(null);
           const n = res.data.updated_count;
           toast.success(
             ownerId === null
@@ -265,7 +268,12 @@ export function BulkActionBar({
               {(members ?? [])
                 .filter((m) => m.user_id !== user.id)
                 .map((m) => (
-                  <DropdownMenuItem key={m.user_id} onClick={() => runAssign(m.user_id)}>
+                  <DropdownMenuItem key={m.user_id} onClick={() =>
+                      selectedIds.length > 1
+                        ? setPassarPara({ id: m.user_id, nome: rotuloDoMembro(m, t) })
+                        : runAssign(m.user_id)
+                    }
+                  >
                     {rotuloDoMembro(m, t)}
                   </DropdownMenuItem>
                 ))}
@@ -361,6 +369,29 @@ export function BulkActionBar({
           {t("Cancelar")}
         </Button>
       </div>
+
+      <Dialog open={passarPara !== null} onOpenChange={(aberto) => !aberto && setPassarPara(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("Passar {n} clientes para {nome}?")
+                .replace("{n}", String(selectedIds.length))
+                .replace("{nome}", passarPara?.nome ?? "")}
+            </DialogTitle>
+            <DialogDescription>
+              {t("Vão junto as conversas e as tarefas por fazer do responsável atual. Nenhuma mensagem é enviada aos clientes.")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setPassarPara(null)}>
+              {t("Cancelar")}
+            </Button>
+            <Button disabled={bulk.isPending} onClick={() => passarPara && runAssign(passarPara.id)}>
+              {t("Passar clientes")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>

@@ -16,6 +16,7 @@ import { ApiError } from "@/lib/api/types";
 import { ok, fail } from "@/lib/api/wrappers";
 import { requireRole } from "@/lib/auth/require-role";
 import { resolveOwnerPatch } from "@/lib/leads/owner-patch";
+import { levarTarefasEConversas } from "@/lib/leads/acompanha-o-dono";
 import { emitLeadActivity, stageChangeReason } from "@/lib/leads/activity-emitter";
 import { registraFalhaDeAtividade } from "@/lib/leads/activity-write-failure";
 import { bulkLeadActionSchema, validateRequest } from "@/lib/schemas";
@@ -39,6 +40,7 @@ import { createClient } from "@/lib/supabase/server";
 import { observeServiceOrigin } from "@/lib/atendimento/origem";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { traduzir } from "@/lib/i18n/dicionario";
+import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -140,7 +142,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const { data: scoped } = await supabase
     .from("crm_leads")
     .select(
-      "id, organization_id, tags, stage_id, pipeline_id, contact_id, lost_reason, custom_fields, won_reason, status",
+      "id, organization_id, tags, stage_id, pipeline_id, contact_id, lost_reason, custom_fields, won_reason, status, owner_user_id",
     )
     .eq("organization_id", organizationId)
     .in("id", input.lead_ids);
@@ -503,6 +505,29 @@ export async function POST(req: NextRequest): Promise<Response> {
         .select("id");
       if (error) return fail("internal_error", error.message, 500, { requestId });
       updatedCount = data?.length ?? 0;
+      if (input.params.owner_user_id) {
+        // Só o que o UPDATE de fato passou: card que a RLS recusou não leva nada.
+        const passados = new Set((data ?? []).map((l) => l.id as string));
+        try {
+          await levarTarefasEConversas(createAdminClient(), {
+            organizationId,
+            atorId: user.id,
+            novoDono: input.params.owner_user_id,
+            cards: visible.filter((l) => passados.has(l.id)),
+          });
+        } catch (erro) {
+          logger.error("[leads.bulk] cards passaram, tarefas ou conversas não", {
+            requestId,
+            erro: erro instanceof Error ? erro.message : "desconhecido",
+          });
+          return fail(
+            "internal_error",
+            t("Os clientes passaram, mas algumas tarefas ou conversas ficaram com o responsável anterior."),
+            500,
+            { requestId },
+          );
+        }
+      }
       break;
     }
     case "tag": {
