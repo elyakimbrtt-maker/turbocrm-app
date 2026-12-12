@@ -29,7 +29,6 @@ import {
   CaretUp,
   Check,
   PencilSimple,
-  Plus,
   Trash,
 } from "@/lib/ui/icons";
 import { useArquivarFunil, useCriarFunil, useEditarFunil } from "@/hooks/pipelines/usePipelines";
@@ -477,18 +476,15 @@ export function FunisClient({
 
   return (
     <div className="flex flex-col gap-4">
-      {(podeGerenciar || podeImportar) && (
+      {/* TurboCRM: o botão "Novo funil" saiu desta tela a pedido da loja; criar
+          funil segue em Configurações › Funis (e no "Criar meu primeiro funil"). */}
+      {podeImportar && (
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
           {/* A porta da importação fica AQUI, e não numa tela própria: é desta
               lista que se escolhe o funil, e a planilha precisa de um destino.
               Uma rota nova exigiria um item de menu para uma coisa que se faz
               uma vez por mês — ruído permanente para um gesto ocasional. */}
-          {podeImportar ? <ImportarLeads funis={funis} /> : null}
-          {podeGerenciar && novo === null ? (
-            <Button onClick={() => setNovo("")} disabled={ocupado} data-testid="novo-funil" className="w-full sm:w-auto">
-              <Plus size={16} className="mr-2" aria-hidden /> {t("Novo funil")}
-            </Button>
-          ) : null}
+          <ImportarLeads funis={funis} />
         </div>
       )}
 
