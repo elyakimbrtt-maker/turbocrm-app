@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { janelas, janelasDoIntervalo, meiaNoite, periodoDoPedido } from "./periodos";
+import { janelas, janelasDoIntervalo, janelasDoRelatorio, meiaNoite, periodoDoPedido } from "./periodos";
 
 describe("períodos no fuso da loja", () => {
   it("meia-noite em Belém é 03h UTC", () => {
@@ -39,5 +39,29 @@ describe("períodos no fuso da loja", () => {
     expect(p?.periodo).toBe("personalizado");
     expect(p?.janelas.de.toISOString()).toBe("2026-11-01T03:00:00.000Z");
     expect(p?.janelas.ate.toISOString()).toBe("2026-11-02T03:00:00.000Z");
+  });
+});
+
+describe("janelasDoRelatorio", () => {
+  const fuso = "America/Belem";
+
+  it("compara o mês corrente com o anterior até o mesmo dia", () => {
+    const j = janelasDoRelatorio(null, fuso, new Date("2026-12-11T15:00:00Z"))!;
+    expect([j.mes, j.mesAnterior, j.ateODia]).toEqual(["2026-12", "2026-11", 11]);
+    expect(j.atual.ate.toISOString()).toBe("2026-12-12T03:00:00.000Z");
+    expect(j.anterior.de.toISOString()).toBe("2026-11-01T03:00:00.000Z");
+    expect(j.anterior.ate.toISOString()).toBe("2026-11-12T03:00:00.000Z");
+  });
+
+  it("no dia 31 não invade o mês pedido; na virada do ano volta para dezembro", () => {
+    const j = janelasDoRelatorio(null, fuso, new Date("2026-12-31T15:00:00Z"))!;
+    expect(j.anterior.ate).toEqual(j.atual.de);
+    expect(janelasDoRelatorio("2026-01", fuso, new Date("2026-12-31T15:00:00Z"))!.mesAnterior).toBe("2025-12");
+  });
+
+  it("recusa mês futuro ou malformado", () => {
+    const agora = new Date("2026-12-11T15:00:00Z");
+    expect(janelasDoRelatorio("2027-01", fuso, agora)).toBeNull();
+    expect(janelasDoRelatorio("dezembro", fuso, agora)).toBeNull();
   });
 });

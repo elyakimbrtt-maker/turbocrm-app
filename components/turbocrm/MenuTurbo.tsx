@@ -21,24 +21,19 @@ import { UserMenu } from "@/components/shell/UserMenu";
 import { useAuth } from "@/hooks/auth/AuthProvider";
 import { useT } from "@/hooks/i18n/useT";
 import { usePrefetchPorIntencao } from "@/hooks/navigation/prefetchPorIntencao";
+import { useDestinosVisiveis } from "@/hooks/turbocrm/useTelasDaSala";
 import { marcaEhADoProduto } from "@/lib/branding";
 import { useMarcaDaInstalacao } from "@/lib/branding/contexto";
 import { ROLE_RANK, type Role } from "@/lib/auth/types";
-import { destinosDaInterface } from "@/lib/navigation/interface";
 import { sidebarGroups } from "@/lib/navigation/registry";
+import { TELAS_DA_SALA, telaDaSalaAberta } from "@/lib/turbocrm/sala-de-vendas";
 import {
-  BookOpen,
-  CalendarBlank,
   CaretDoubleLeft,
   CaretDoubleRight,
   CaretDown,
-  ChartLineUp,
   DotsThree,
-  Funnel,
   Gear,
   House,
-  IdentificationCard,
-  Inbox,
   Lightning,
   PuzzlePiece,
   SquaresFour,
@@ -68,23 +63,18 @@ interface GrupoTurbo {
   itens: ItemTurbo[];
 }
 
+/** Funil, Inbox, Contatos e Catálogo moram na Sala de vendas: um item só no menu. */
+const SALA = "/app/kanban";
+
 /** A ordem e os nomes do Figma. Cada `href` é uma tela que já existe. */
 const GRUPOS_TURBO: GrupoTurbo[] = [
   {
-    // Início (feed + ranking) e o Workshop são de todos: vendedor e gestor.
+    // São de todos: vendedor e gestor. Workshop, Agenda e Relatórios abrem pelos cartões do Início.
     id: "inicio",
     rotulo: "Equipe",
     itens: [
       { href: "/app/inicio", rotulo: "Início", icone: House, sempre: true },
-      { href: "/app/workshop", rotulo: "Workshop", icone: BookOpen, sempre: true },
-    ],
-  },
-  {
-    id: "atendimento",
-    rotulo: "Atendimento",
-    itens: [
-      { href: "/app/inbox", rotulo: "Inbox", icone: Inbox, contador: "fila" },
-      { href: "/app/contacts", rotulo: "Contatos", icone: IdentificationCard },
+      { href: SALA, rotulo: "Sala de vendas", icone: Storefront, contador: "fila", sempre: true },
     ],
   },
   {
@@ -93,10 +83,6 @@ const GRUPOS_TURBO: GrupoTurbo[] = [
     itens: [
       { href: "/app/painel-gerente", rotulo: "Painel do gerente", icone: Target, gestor: true },
       { href: "/app/metrics", rotulo: "Dashboard", icone: SquaresFour },
-      { href: "/app/kanban", rotulo: "Pipeline", icone: Funnel },
-      { href: "/app/products", rotulo: "Catálogo", icone: Storefront, sempre: true },
-      { href: "/app/agenda", rotulo: "Agenda", icone: CalendarBlank },
-      { href: "/app/analise", rotulo: "Relatórios", icone: ChartLineUp },
     ],
   },
   {
@@ -111,15 +97,22 @@ const GRUPOS_TURBO: GrupoTurbo[] = [
   },
 ];
 
-const HREFS_FIXOS = new Set(GRUPOS_TURBO.flatMap((g) => g.itens.map((i) => i.href)));
+/** As telas que se abrem pelos cartões do Início: nem no menu, nem no "Mais". */
+const PELO_INICIO = ["/app/workshop", "/app/agenda", "/app/analise"];
+
+const HREFS_FIXOS = new Set<string>([
+  ...PELO_INICIO,
+  ...GRUPOS_TURBO.flatMap((g) => g.itens.map((i) => i.href)),
+  ...TELAS_DA_SALA.map((x) => x.href),
+]);
 /** A Ajuda mora no botão (?) da barra do topo. */
 const FORA_DO_MAIS = new Set(["/app/ajuda"]);
 const CHAVE_MAIS_ABERTO = "turbocrm-menu-mais-aberto";
 
 function ativo(pathname: string, href: string) {
   if (href === "/app/settings") return pathname === href;
-  // O funil abre em /app/pipelines/<id>; o item do menu é o mesmo.
-  if (href === "/app/kanban" && pathname.startsWith("/app/pipelines/")) return true;
+  if (href === SALA) return telaDaSalaAberta(pathname) !== null;
+  if (href === "/app/inicio" && PELO_INICIO.some((p) => ativo(pathname, p))) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -154,13 +147,7 @@ export function MenuTurbo({
   const modulos = activeOrg?.modulos_ligados ?? [];
   const capacidades = activeOrg?.capacidades_ligadas ?? [];
 
-  const visiveis = new Set(
-    destinosDaInterface(activeOrg?.interface_settings, plataforma, papel, modulos, capacidades).map(
-      (d) => d.href,
-    ),
-  );
-  // Configurações é o hub do grupo da organização: a regra de quem o vê é a
-  // mesma do menu original (o hub aparece quando o grupo tem algum destino).
+  const visiveis = useDestinosVisiveis();
   const doMenuOriginal = sidebarGroups(
     plataforma,
     papel,
@@ -168,7 +155,6 @@ export function MenuTurbo({
     modulos,
     capacidades,
   );
-  for (const g of doMenuOriginal) if (g.group.hub) visiveis.add(g.group.hub.href);
 
   const grupos = GRUPOS_TURBO.map((g) => ({
     ...g,

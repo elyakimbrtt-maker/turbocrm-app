@@ -4,7 +4,8 @@
  * TurboCRM — a página Início: o ranking do mês e o feed da equipe.
  *
  * No computador, duas colunas: o feed à esquerda e o ranking preso à direita.
- * No celular, o ranking vem primeiro (é o que motiva) e o feed embaixo.
+ * Em cima, os cartões que levam às telas (Sala de vendas, Workshop, Agenda e Relatórios).
+ * No celular, os cartões vêm primeiro, depois o ranking e o feed.
  */
 import { useEffect, useRef } from "react";
 
@@ -14,10 +15,13 @@ import { Confetti } from "@/lib/ui/icons";
 
 import { AvisoDosMeusParados } from "./AvisoDosMeusParados";
 import { NovaPublicacao } from "./NovaPublicacao";
+import { PortaDaSala } from "./PortaDaSala";
+import { PortaDosRelatorios } from "./PortaDosRelatorios";
+import { PortasMenores, type HojeNaAgenda } from "./PortasMenores";
 import { PublicacaoDoFeed } from "./PublicacaoDoFeed";
 import { RankingDeVendas } from "./RankingDeVendas";
 
-export function PaginaInicial() {
+export function PaginaInicial({ hoje }: { hoje: HojeNaAgenda }) {
   const t = useT();
   const feed = useFeed();
   const fim = useRef<HTMLDivElement>(null);
@@ -38,14 +42,18 @@ export function PaginaInicial() {
   }, [feed]);
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="lg:order-2">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_1fr]">
+      <PortaDaSala />
+      <PortasMenores hoje={hoje} />
+      <PortaDosRelatorios />
+
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-2">
         <div className="lg:sticky lg:top-20">
           <RankingDeVendas />
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4 lg:order-1">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">
         <AvisoDosMeusParados />
         <NovaPublicacao />
 

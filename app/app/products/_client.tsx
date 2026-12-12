@@ -15,7 +15,7 @@ import { MAXIMO_DE_FOTOS } from "@/lib/catalogo/fotos";
 import { formatCents } from "@/lib/money";
 import type { Produto } from "@/lib/schemas/produtos";
 
-import { ImageSquare, MagnifyingGlass } from "@/lib/ui/icons";
+import { DownloadSimple, ImageSquare, MagnifyingGlass, UploadSimple } from "@/lib/ui/icons";
 
 import { EdicaoDoProduto } from "./_edicao";
 import { enviarFoto } from "./_enviar-foto";
@@ -203,6 +203,7 @@ export function ProdutosClient({
     if (busca.trim() !== buscaInicial) setBusca(buscaInicial);
   }
   const [criando, setCriando] = React.useState(false);
+  const [planilhaAberta, setPlanilhaAberta] = React.useState(false);
   const [importando, setImportando] = React.useState(false);
   const [resumo, setResumo] = React.useState<ResumoDaImportacao | null>(null);
   const arquivoRef = React.useRef<HTMLInputElement>(null);
@@ -250,6 +251,7 @@ export function ProdutosClient({
       // O resumo fica NA TELA, não num toast que some em 4 segundos: quem
       // importou 300 produtos precisa ler quais linhas foram recusadas e por quê.
       setResumo(json.data);
+      setPlanilhaAberta(false);
       router.refresh();
     } catch {
       toast.error(t("Não consegui enviar o arquivo."));
@@ -302,9 +304,19 @@ export function ProdutosClient({
                 if (f) void importar(f);
               }}
             />
-            <Button onClick={() => setCriando(true)} data-testid="novo-produto">
-              {t("Novo produto")}
-            </Button>
+            <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => setPlanilhaAberta(true)}
+                data-testid="carregar-planilha"
+              >
+                <UploadSimple size={16} aria-hidden /> {t("Carregar planilha")}
+              </Button>
+              <Button onClick={() => setCriando(true)} data-testid="novo-produto">
+                {t("Novo produto")}
+              </Button>
+            </div>
           </>
         ) : null}
       </header>
@@ -431,6 +443,46 @@ export function ProdutosClient({
         </ul>
       )}
 
+      <Dialog open={podeEditar && planilhaAberta} onOpenChange={(v) => !importando && setPlanilhaAberta(v)}>
+        <DialogContent className="max-w-lg" aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>{t("Cadastrar vários produtos de uma vez")}</DialogTitle>
+          </DialogHeader>
+          <ol className="space-y-5 text-sm">
+            <li>
+              <p className="font-medium">{t("1. Baixe a planilha modelo")}</p>
+              {/* Download, não navegação: a rota devolve `content-disposition: attachment`. */}
+              <Button asChild variant="outline" size="sm" className="mt-2 gap-2">
+                <a href="/api/v1/products/import" download="modelo-catalogo.csv" data-testid="modelo-planilha">
+                  <DownloadSimple size={16} aria-hidden /> {t("Baixar planilha modelo")}
+                </a>
+              </Button>
+            </li>
+            <li>
+              <p className="font-medium">{t("2. Preencha um produto por linha e salve em CSV")}</p>
+              <p className="mt-1 text-xs wrap-anywhere text-muted-foreground" data-testid="formato-da-foto">
+                {t(
+                  "Na coluna foto, cole o link da imagem (JPG ou PNG, até 5 MB). Para até 5 fotos, separe os links com | — a primeira é a capa.",
+                )}
+              </p>
+            </li>
+            <li>
+              <p className="font-medium">{t("3. Envie a planilha preenchida")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("Produto que já existe é atualizado, não duplica.")}
+              </p>
+              <Button
+                className="mt-2 gap-2"
+                disabled={importando}
+                onClick={() => arquivoRef.current?.click()}
+                data-testid="importar-planilha"
+              >
+                <UploadSimple size={16} aria-hidden /> {t(importando ? "Importando…" : "Escolher planilha")}
+              </Button>
+            </li>
+          </ol>
+        </DialogContent>
+      </Dialog>
       <Dialog open={!!emEdicao} onOpenChange={(v) => !v && setEditando(null)}>
         {emEdicao ? (
           <DialogContent className="max-w-xl" aria-describedby={undefined}>
@@ -482,37 +534,6 @@ export function ProdutosClient({
             </div>
           ) : null}
         </div>
-      ) : null}
-
-      {podeEditar ? (
-        <details className="mt-8 text-sm text-muted-foreground">
-          <summary className="cursor-pointer">{t("Cadastrar muitos de uma vez por planilha")}</summary>
-          <p className="mt-2 max-w-prose break-words text-xs" data-testid="formato-da-foto">
-            {t(
-              "Na coluna foto, cole o link da imagem (JPG ou PNG, até 5 MB). Para até 5 fotos, separe os links com | — a primeira é a capa.",
-            )}
-          </p>
-          <div className="mt-3 flex items-center gap-4">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={importando}
-              onClick={() => arquivoRef.current?.click()}
-              data-testid="importar-planilha"
-            >
-              {t(importando ? "Importando…" : "Importar planilha")}
-            </Button>
-            {/* Download, não navegação: a rota devolve `content-disposition: attachment`. */}
-            <a
-              href="/api/v1/products/import"
-              download="modelo-catalogo.csv"
-              className="text-xs underline underline-offset-4"
-              data-testid="modelo-planilha"
-            >
-              {t("Baixar planilha modelo")}
-            </a>
-          </div>
-        </details>
       ) : null}
     </div>
   );

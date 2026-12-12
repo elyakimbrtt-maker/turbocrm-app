@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BotoesDaSala } from "@/components/turbocrm/BotoesDaSala";
 import { Kanban } from "@/lib/ui/icons";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
@@ -73,6 +74,7 @@ export default async function KanbanPickerPage({
 
   return (
     <div className="flex h-full flex-col gap-4 p-6">
+      <BotoesDaSala />
       <header className="flex items-center gap-3">
         <Kanban size={28} className="text-muted-foreground" weight="duotone" />
         {/* Era "Pipelines" — nome de quem construiu o sistema, não de quem

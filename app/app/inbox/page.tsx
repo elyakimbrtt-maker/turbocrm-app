@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { loadAuthUser, resolveActiveOrg } from "@/lib/auth/server";
 import { InboxLayout } from "@/components/inbox/InboxLayout";
-import { CabecalhoDaPagina } from "@/components/turbocrm/CabecalhoDaPagina";
-import { ContagemDeConversas } from "@/components/turbocrm/ContagemDeConversas";
+import { BotoesDaSala } from "@/components/turbocrm/BotoesDaSala";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { createClient } from "@/lib/supabase/server";
 import { lerRascunho, type AvisoDeRascunho } from "@/lib/inbox/rascunho-sugerido";
@@ -72,16 +71,12 @@ export default async function InboxPage({
       }),
     };
   }
-  // TurboCRM: cabeçalho do Figma acima das três colunas. A altura dele entra
+  // TurboCRM: os botões da Sala de vendas acima das três colunas. A altura deles entra
   // na conta da grade por `--tcrm-cabecalho` (app/turbocrm.css).
   return (
     <div className="tcrm-inbox">
-      <div className="hidden md:block">
-        <CabecalhoDaPagina
-          titulo="Inbox"
-          contagem={<ContagemDeConversas />}
-        />
-      </div>
+      <h1 className="sr-only">Inbox</h1>
+      <BotoesDaSala className="mb-4 hidden md:grid" />
       <InboxLayout
         initialSelectedId={id ?? null}
         rascunho={avisoDeRascunho}

@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { NavHub } from "@/components/shell/NavHub";
+import { CabecalhoDaPagina } from "@/components/turbocrm/CabecalhoDaPagina";
+import { PainelDeRelatorios } from "@/components/turbocrm/relatorio/PainelDeRelatorios";
+import { VoltarAoInicio } from "@/components/turbocrm/VoltarAoInicio";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
+import { ROLE_RANK } from "@/lib/auth/types";
 import { traduzir } from "@/lib/i18n/dicionario";
 import { modulosLigados } from "@/lib/instalacao/modulos";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Análise" };
+export const metadata: Metadata = { title: "Relatórios" };
 
 /**
  * Hub da Análise.
@@ -26,25 +30,43 @@ export const metadata: Metadata = { title: "Análise" };
  *
  * Passa `locale` (o padrão do `NavHub` é pt-BR): quem escolheu espanhol lê o
  * título, o subtítulo e as seções em espanhol, e não uma tela meio traduzida.
+ *
+ * TurboCRM: em cima, o relatório do mês (o cartão do Início abre aqui). O
+ * inventário continua embaixo, como "Outros relatórios".
  */
-export default async function AnaliseHubPage() {
+export default async function AnaliseHubPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ consultor?: string }>;
+}) {
+  const { consultor } = await searchParams;
   const user = await requireAuth();
   const activeOrg = await resolveActiveOrg(user);
   const idioma = user.idioma;
 
+  const veNumeros = !!activeOrg && ROLE_RANK[activeOrg.role] >= ROLE_RANK.agent;
+
   return (
-    <NavHub
-      group="analise"
-      isPlatformAdmin={user.is_platform_admin && !user.support}
-      role={activeOrg?.role ?? null}
-      interfaceSettings={activeOrg?.interface_settings}
-      modulosLigados={await modulosLigados(createAdminClient())}
-      title={traduzir("Análise", idioma)}
-      subtitle={traduzir(
-        "Como o negócio foi no período — e o histórico para quando alguém perguntar por quê.",
-        idioma,
-      )}
-      locale={idioma}
-    />
+    <div className="flex flex-col">
+      <div className="px-4 pt-4 sm:px-6">
+        <VoltarAoInicio />
+        {veNumeros && (
+          <>
+            <CabecalhoDaPagina titulo="Relatórios" />
+            <PainelDeRelatorios consultorInicial={consultor ?? null} />
+          </>
+        )}
+      </div>
+      <NavHub
+        group="analise"
+        isPlatformAdmin={user.is_platform_admin && !user.support}
+        role={activeOrg?.role ?? null}
+        interfaceSettings={activeOrg?.interface_settings}
+        modulosLigados={await modulosLigados(createAdminClient())}
+        title={traduzir("Outros relatórios", idioma)}
+        subtitle=""
+        locale={idioma}
+      />
+    </div>
   );
 }

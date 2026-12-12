@@ -6,7 +6,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
-import { FUSO_PADRAO, fusoValido } from "@/lib/tempo/fusos";
+import { createClient } from "@/lib/supabase/server";
+import { fusoUtilizavel } from "@/lib/tempo/fusos";
+import { compromissosDeHoje, limitesDoDia } from "@/lib/turbocrm/compromissos-de-hoje";
 import { CabecalhoDaPagina } from "@/components/turbocrm/CabecalhoDaPagina";
 import { PaginaInicial } from "@/components/turbocrm/inicio/PaginaInicial";
 
@@ -20,14 +22,19 @@ export default async function InicioPage() {
 
   const primeiroNome = (user.full_name ?? "").trim().split(/\s+/)[0] || null;
   // A hora da loja, não a do servidor (a VPS roda em UTC).
+  const agora = new Date();
+  const fuso = fusoUtilizavel(org.timezone);
   const hora = Number(
     new Intl.DateTimeFormat("pt-BR", {
       hour: "numeric",
       hourCycle: "h23",
-      timeZone: org.timezone && fusoValido(org.timezone) ? org.timezone : FUSO_PADRAO,
-    }).format(new Date()),
+      timeZone: fuso,
+    }).format(agora),
   );
   const saudacao = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+
+  const { de, ate, dia } = limitesDoDia(agora, fuso);
+  const compromissos = await compromissosDeHoje(await createClient(), { orgId: org.orgId, userId: user.id, de, ate });
 
   return (
     <div className="flex flex-col gap-2">
@@ -37,7 +44,7 @@ export default async function InicioPage() {
           descricao="O que está acontecendo na loja hoje."
         />
       </div>
-      <PaginaInicial />
+      <PaginaInicial hoje={{ dia, compromissos }} />
     </div>
   );
 }

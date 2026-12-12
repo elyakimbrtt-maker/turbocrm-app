@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotoesDaSala } from "@/components/turbocrm/BotoesDaSala";
 import { redirect } from "next/navigation";
 
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
@@ -114,21 +115,26 @@ export default async function ProdutosPage({
   }
 
   return (
-    <ProdutosClient
-      inicial={produtos}
-      total={total}
-      pagina={pagina}
-      porPagina={PRODUTOS_POR_PAGINA}
-      buscaInicial={busca}
-      urlsDasFotos={urlsDasFotos}
-      podeEditar={podeEditar}
-      textos={{
-        titulo: t("Catálogo"),
-        vazio: t("Nenhum produto cadastrado ainda"),
-        vazioDica: t(
-          "Enquanto o catálogo estiver vazio, o atendente responde que não encontrou o produto — mesmo que a loja tenha.",
-        ),
-      }}
-    />
+    <>
+      <div className="mx-auto w-full max-w-6xl">
+        <BotoesDaSala className="mb-5" />
+      </div>
+      <ProdutosClient
+        inicial={produtos}
+        total={total}
+        pagina={pagina}
+        porPagina={PRODUTOS_POR_PAGINA}
+        buscaInicial={busca}
+        urlsDasFotos={urlsDasFotos}
+        podeEditar={podeEditar}
+        textos={{
+          titulo: t("Catálogo"),
+          vazio: t("Nenhum produto cadastrado ainda"),
+          vazioDica: t(
+            "Enquanto o catálogo estiver vazio, o atendente responde que não encontrou o produto — mesmo que a loja tenha.",
+          ),
+        }}
+      />
+    </>
   );
 }

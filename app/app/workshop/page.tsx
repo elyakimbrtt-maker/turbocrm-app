@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CabecalhoDaPagina } from "@/components/turbocrm/CabecalhoDaPagina";
+import { VoltarAoInicio } from "@/components/turbocrm/VoltarAoInicio";
 import { Workshop } from "@/components/turbocrm/workshop/Workshop";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +31,7 @@ export default async function WorkshopPage() {
   return (
     <div className="flex flex-col gap-2">
       <div className="mx-auto w-full max-w-6xl">
+        <VoltarAoInicio />
         <CabecalhoDaPagina
           titulo="Workshop"
           descricao="Cartas rápidas sobre como a Moto Line vende, tiradas das conversas reais. Abra um baralho, vire a carta e marque o que você já domina."

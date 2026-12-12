@@ -127,3 +127,43 @@ export function consultaDoPeriodo(periodo: Periodo, intervalo?: Intervalo | null
   }
   return q.toString();
 }
+
+export interface JanelasDoRelatorio {
+  /** `AAAA-MM` do mês pedido e do anterior. */
+  mes: string;
+  mesAnterior: string;
+  atual: { de: Date; ate: Date };
+  /** O mês anterior até o MESMO dia: comparar 11 dias com 30 enganaria. */
+  anterior: { de: Date; ate: Date };
+  /** O último dia contado: hoje no mês corrente, o último dia nos outros. */
+  ateODia: number;
+  ehMesAtual: boolean;
+}
+
+/** As janelas do relatório de um mês (`AAAA-MM`; vazio = este mês). `null` se inválido ou futuro. */
+export function janelasDoRelatorio(mes: string | null, fuso: string, agora = new Date()): JanelasDoRelatorio | null {
+  const h = hojeNoFuso(agora, fuso);
+  const pedido = mes ? /^(20\d{2})-(0[1-9]|1[0-2])$/.exec(mes) : null;
+  if (mes && !pedido) return null;
+  const ano = pedido ? Number(pedido[1]) : h.ano;
+  const m = pedido ? Number(pedido[2]) : h.mes;
+  if (ano * 12 + m > h.ano * 12 + h.mes) return null;
+
+  const ehMesAtual = ano === h.ano && m === h.mes;
+  const ateODia = ehMesAtual ? h.dia : new Date(Date.UTC(ano, m, 0)).getUTCDate();
+  const antes = new Date(Date.UTC(ano, m - 2, 1));
+  const diasAntes = new Date(Date.UTC(ano, m - 1, 0)).getUTCDate();
+  const de = meiaNoite(ano, m, 1, fuso);
+  const chave = (a: number, b: number) => `${a}-${String(b).padStart(2, "0")}`;
+  return {
+    mes: chave(ano, m),
+    mesAnterior: chave(antes.getUTCFullYear(), antes.getUTCMonth() + 1),
+    atual: { de, ate: meiaNoite(ano, m, ateODia + 1, fuso) },
+    anterior: {
+      de: meiaNoite(ano, m - 1, 1, fuso),
+      ate: !ehMesAtual || ateODia >= diasAntes ? de : meiaNoite(ano, m - 1, ateODia + 1, fuso),
+    },
+    ateODia,
+    ehMesAtual,
+  };
+}

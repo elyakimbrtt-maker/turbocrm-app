@@ -36,7 +36,7 @@ const NAV_ALLOWLIST: Record<string, string> = {
   "/app/painel-gerente":
     "TurboCRM: o painel do gerente tem porta própria no grupo Comercial do MenuTurbo (só gestor), fora do catálogo",
   "/app/workshop":
-    "TurboCRM: o Workshop (flashcards da loja) tem porta própria no grupo Equipe do MenuTurbo, fora do catálogo",
+    "TurboCRM: o Workshop (flashcards da loja) abre pelo cartão PortasMenores da página Início, fora do catálogo",
   "/app/inicio":
     "TurboCRM: a página Início (feed + ranking) tem porta própria no topo do MenuTurbo, fora do catálogo",
   "/app": "redirect para /app/inbox — não é tela, é o ponto de entrada",

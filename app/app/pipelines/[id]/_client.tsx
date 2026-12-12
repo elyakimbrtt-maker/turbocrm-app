@@ -23,6 +23,7 @@ function formatError(err: unknown, t: (texto: string) => string): string {
   }
   return String(err);
 }
+import { BotoesDaSala } from "@/components/turbocrm/BotoesDaSala";
 import { BoardSkeleton } from "@/components/kanban/BoardSkeleton";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import { CalendarioDoFunil } from "@/components/kanban/CalendarioDoFunil";
@@ -338,6 +339,7 @@ export function PipelinePageClient({
       data-refetch-divergencias={seguranca.divergencias}
       data-refetch-em={seguranca.ultimaVerificacao ?? ""}
     >
+      <BotoesDaSala />
       {/* `flex-col` no mobile: nome de funil comprido (é texto livre, sem
           limite curto) + botão na mesma linha sem quebra empurrava o botão pra
           fora da viewport em telas estreitas. De `sm:` pra cima volta a ser
@@ -475,14 +477,6 @@ export function PipelinePageClient({
               >
                 {t("Calendário")}
               </button>
-              {/* TurboCRM: o Inbox a um toque do funil, na mesma fileira das visões. */}
-              <Link
-                href="/app/inbox"
-                data-testid="visao-inbox"
-                className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {t("Inbox")}
-              </Link>
             </div>
           )}
           {/* O portão do diálogo é a EXISTÊNCIA DE ETAPA, não a de quadro: numa
