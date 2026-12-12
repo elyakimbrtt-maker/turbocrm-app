@@ -33,7 +33,8 @@ export function PaginaInicial({ hoje }: { hoje: HojeNaAgenda }) {
     if (!alvo) return;
     const obs = new IntersectionObserver(
       (entradas) => {
-        if (entradas[0]?.isIntersecting && feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
+        if (entradas[0]?.isIntersecting && feed.hasNextPage && !feed.isFetchingNextPage)
+          void feed.fetchNextPage();
       },
       { rootMargin: "400px" },
     );
@@ -42,7 +43,9 @@ export function PaginaInicial({ hoje }: { hoje: HojeNaAgenda }) {
   }, [feed]);
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_1fr]">
+    <div className="tcrm-inicio mx-auto grid w-full max-w-6xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_1fr]">
+      {/* O fundo cinza com degradê é só do Início; o papel de parede escolhido vence. */}
+      <div className="tcrm-inicio-fundo" aria-hidden />
       <PortaDaSala />
       <PortasMenores hoje={hoje} />
       <PortaDosRelatorios />
@@ -58,13 +61,21 @@ export function PaginaInicial({ hoje }: { hoje: HojeNaAgenda }) {
         <NovaPublicacao />
 
         {feed.isLoading ? (
-          [0, 1, 2].map((i) => <div key={i} className="tcrm-cartao-inicio h-40 animate-pulse rounded-xl border" aria-hidden />)
+          [0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="tcrm-cartao-inicio h-40 animate-pulse rounded-xl border"
+              aria-hidden
+            />
+          ))
         ) : posts.length === 0 ? (
           <div className="tcrm-cartao-inicio flex flex-col items-center gap-2 rounded-xl border px-6 py-12 text-center">
             <Confetti size={36} className="text-accent" aria-hidden />
             <p className="font-semibold">{t("O feed da equipe começa aqui")}</p>
             <p className="max-w-sm text-sm text-text-muted">
-              {t("Publique a primeira novidade. Toda venda fechada também aparece aqui sozinha, para todo mundo comemorar.")}
+              {t(
+                "Publique a primeira novidade. Toda venda fechada também aparece aqui sozinha, para todo mundo comemorar.",
+              )}
             </p>
           </div>
         ) : (
@@ -72,7 +83,9 @@ export function PaginaInicial({ hoje }: { hoje: HojeNaAgenda }) {
         )}
 
         <div ref={fim} />
-        {feed.isFetchingNextPage && <p className="text-center text-xs text-text-muted">{t("Carregando mais…")}</p>}
+        {feed.isFetchingNextPage && (
+          <p className="text-center text-xs text-text-muted">{t("Carregando mais…")}</p>
+        )}
       </div>
     </div>
   );

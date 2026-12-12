@@ -4,6 +4,7 @@
  * Os cartões menores do Início: Workshop e Agenda. São a porta dessas telas —
  * o menu lateral não as repete. A Agenda segue a régua de quem pode vê-la.
  */
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -18,10 +19,24 @@ export interface HojeNaAgenda {
   compromissos: number | null;
 }
 
-function Porta({ href, titulo, texto, children }: { href: string; titulo: string; texto: string; children: ReactNode }) {
+function Porta({
+  href,
+  titulo,
+  texto,
+  children,
+}: {
+  href: string;
+  titulo: string;
+  texto: string;
+  children: ReactNode;
+}) {
   const intencao = usePrefetchPorIntencao();
   return (
-    <Link href={href} {...intencao(href)} className="tcrm-porta tcrm-porta-menor">
+    <Link
+      href={href}
+      {...intencao(href)}
+      className="tcrm-porta tcrm-porta-menor tcrm-porta-ilustrada"
+    >
       <span className="relative z-10 min-w-0">
         <span className="flex items-center gap-2 text-xl leading-tight font-bold tracking-tight">
           {titulo} <ArrowRight size={16} weight="bold" aria-hidden />
@@ -47,19 +62,26 @@ export function PortasMenores({ hoje }: { hoje: HojeNaAgenda }) {
           : `${t("Você tem")} ${n} ${t("compromissos hoje.")}`;
   return (
     <div className="flex flex-col gap-5">
-      <Porta href="/app/workshop" titulo={t("Workshop")} texto={t("Cartas rápidas para vender melhor.")}>
-        {/* O baralho: as cartas que a pessoa vira lá dentro. */}
-        <span className="tcrm-porta-baralho" aria-hidden>
-          <i />
-          <i />
-          <i>?</i>
-        </span>
+      <Porta
+        href="/app/workshop"
+        titulo={t("Workshop")}
+        texto={t("Cartas rápidas para vender melhor.")}
+      >
+        {/* O atendente da sala, estudando as cartas. */}
+        <Image
+          src="/turbocrm/workshop.webp"
+          alt=""
+          aria-hidden
+          width={413}
+          height={560}
+          className="tcrm-porta-ilustra"
+        />
       </Porta>
       {agenda && (
         <Porta href="/app/agenda" titulo={t("Agenda")} texto={textoDaAgenda}>
-          {/* A folhinha com o dia de hoje. */}
-          <span className="tcrm-porta-folhinha" aria-hidden>
-            <i />
+          {/* O atendente com o calendário; o dia de hoje vai escrito na folha. */}
+          <span className="tcrm-porta-ilustra tcrm-agenda-ilustra" aria-hidden>
+            <Image src="/turbocrm/agenda.webp" alt="" width={458} height={560} />
             <b>{hoje.dia}</b>
           </span>
         </Porta>

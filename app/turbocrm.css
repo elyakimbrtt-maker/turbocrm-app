@@ -336,8 +336,7 @@ html[data-theme="dark"][data-fundo="onda"] .tcrm-casca::before {
 }
 html[data-theme="dark"][data-fundo="proprio"] .tcrm-casca::before {
   background-image:
-    linear-gradient(180deg, rgb(6 7 9 / 0.62) 0%, rgb(6 7 9 / 0.78) 100%),
-    var(--tcrm-fundo-proprio);
+    linear-gradient(180deg, rgb(6 7 9 / 0.62) 0%, rgb(6 7 9 / 0.78) 100%), var(--tcrm-fundo-proprio);
 }
 /* Com papel de parede, as barras deixam a imagem aparecer. */
 html[data-theme="dark"][data-fundo]:not([data-fundo="nenhum"]) .tcrm-vidro-barra {
@@ -382,7 +381,9 @@ html[data-theme="dark"][data-fundo]:not([data-fundo="nenhum"]) .tcrm-topo {
 .tcrm-botao-anexo,
 .tcrm-acao-post {
   color: var(--color-text-muted);
-  transition: background-color 140ms ease-out, color 140ms ease-out;
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
 }
 .tcrm-botao-anexo:hover,
 .tcrm-acao-post:hover {
@@ -401,13 +402,21 @@ html[data-theme="dark"][data-fundo]:not([data-fundo="nenhum"]) .tcrm-topo {
   animation: tcrm-pulo 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes tcrm-pulo {
-  0% { transform: scale(0.6); }
-  60% { transform: scale(1.25); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .tcrm-arquivo-do-post {
   border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
-  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  transition:
+    border-color 140ms ease-out,
+    background-color 140ms ease-out;
 }
 .tcrm-arquivo-do-post:hover {
   border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
@@ -541,12 +550,24 @@ html:root .ds-esqueleto {
   background-color: var(--color-accent);
 }
 @keyframes tcrm-subir {
-  from { transform: scaleY(0.2); opacity: 0; }
-  to { transform: scaleY(1); opacity: 1; }
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
 }
-.tcrm-anel-ouro { border-color: #f5c542; }
-.tcrm-anel-prata { border-color: #cbd5e1; }
-.tcrm-anel-bronze { border-color: #d08a4c; }
+.tcrm-anel-ouro {
+  border-color: #f5c542;
+}
+.tcrm-anel-prata {
+  border-color: #cbd5e1;
+}
+.tcrm-anel-bronze {
+  border-color: #d08a4c;
+}
 .tcrm-coroa {
   color: #f5c542;
 }
@@ -592,8 +613,12 @@ html:root .ds-esqueleto {
   animation: tcrm-encher 400ms var(--tcrm-ease-out) backwards;
 }
 @keyframes tcrm-encher {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 .tcrm-coluna-grafico {
   background-color: var(--color-accent);
@@ -642,7 +667,9 @@ html:root .ds-esqueleto {
 }
 .tcrm-aba {
   color: var(--color-text-muted);
-  transition: background-color 160ms ease-out, color 160ms ease-out;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out;
 }
 .tcrm-aba:hover {
   color: var(--color-text);
@@ -664,7 +691,10 @@ html:root .ds-esqueleto {
   color: var(--color-text-muted);
   border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
   background-color: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  transition: color 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+  transition:
+    color 140ms ease-out,
+    border-color 140ms ease-out,
+    background-color 140ms ease-out;
 }
 .tcrm-botao-baixar:hover {
   color: var(--color-text);
@@ -1135,7 +1165,9 @@ html:root .ds-esqueleto {
   height: 2rem;
   border-radius: 0.5rem;
   background-color: rgb(255 255 255 / 0.24);
-  transition: translate 240ms var(--tcrm-ease-out), background-color 240ms ease-out;
+  transition:
+    translate 240ms var(--tcrm-ease-out),
+    background-color 240ms ease-out;
 }
 /* O primeiro card da terceira coluna é a venda andando. */
 .tcrm-porta-quadro > span:nth-child(3) i:first-child {
@@ -1437,6 +1469,305 @@ html:root .ds-esqueleto {
   .tcrm-porta *,
   .tcrm-porta-baralho > i,
   .tcrm-sala-botao {
+    transition: none;
+  }
+}
+
+/* ── Início com vidro: fundo cinza, cartões flutuando ─────────────────── */
+/* Camada fixa atrás do Início (a casca tem `isolation`, então o `z-index: -1`
+   fica acima do fundo da casca e abaixo do conteúdo). O papel de parede que a
+   pessoa escolheu no tema escuro vence: aí esta camada some. */
+.tcrm-inicio {
+  --tcrm-vidro: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  --tcrm-vidro-borda: rgb(255 255 255 / 0.7);
+  --tcrm-sombra-solta: rgb(24 24 32 / 0.16);
+  --tcrm-deslocada: color-mix(in srgb, var(--color-text) 9%, transparent);
+}
+html[data-theme="dark"] .tcrm-inicio {
+  --tcrm-vidro: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  --tcrm-vidro-borda: rgb(255 255 255 / 0.09);
+  --tcrm-sombra-solta: rgb(0 0 0 / 0.5);
+  --tcrm-deslocada: rgb(255 255 255 / 0.05);
+}
+.tcrm-inicio-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #e3e3e8;
+  background-image:
+    radial-gradient(
+      38rem 26rem at 88% 4%,
+      color-mix(in srgb, var(--color-accent) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(30rem 24rem at 6% 96%, rgb(120 124 140 / 0.35), transparent 70%),
+    radial-gradient(24rem 18rem at 52% 48%, rgb(255 255 255 / 0.55), transparent 70%);
+}
+html[data-theme="dark"] .tcrm-inicio-fundo {
+  background-color: #17181b;
+  background-image:
+    radial-gradient(
+      38rem 26rem at 88% 4%,
+      color-mix(in srgb, var(--color-accent) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(30rem 24rem at 6% 96%, rgb(90 96 120 / 0.22), transparent 70%);
+}
+html[data-theme="dark"][data-fundo]:not([data-fundo="nenhum"]) .tcrm-inicio-fundo {
+  display: none;
+}
+
+/* Os cartões: vidro, dois cantos retos (o "desconstruído") e uma sombra
+   deslocada que parece outra folha atrás. */
+.tcrm-inicio .tcrm-cartao-inicio,
+.tcrm-inicio .tcrm-porta-menor {
+  border: 1px solid var(--tcrm-vidro-borda);
+  border-radius: 1.75rem 0.5rem 1.75rem 0.5rem;
+  background-color: var(--tcrm-vidro);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    8px 8px 0 -1px var(--tcrm-deslocada),
+    0 22px 44px -28px var(--tcrm-sombra-solta);
+}
+.tcrm-inicio .tcrm-porta-menor {
+  transition:
+    translate 260ms var(--tcrm-ease-out),
+    box-shadow 260ms var(--tcrm-ease-out),
+    background-color 160ms ease-out;
+}
+
+/* O cartão da sala: degradê vermelho, sombra deslocada escura e o atendente
+   saindo por cima da borda. */
+.tcrm-porta-sala {
+  overflow: visible;
+  min-height: 13.5rem;
+  padding: 1.75rem;
+  border-radius: 2rem 0.75rem 2rem 0.75rem;
+  background-color: var(--color-accent);
+  background-image:
+    radial-gradient(22rem 14rem at 0% 0%, rgb(255 255 255 / 0.22), transparent 70%),
+    linear-gradient(135deg, #ff5a3c 0%, var(--color-accent) 42%, #7e0b10 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    10px 10px 0 -1px #1b1b1f,
+    0 30px 60px -30px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  transition:
+    translate 260ms var(--tcrm-ease-out),
+    box-shadow 260ms var(--tcrm-ease-out);
+}
+html[data-theme="dark"] .tcrm-porta-sala {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    10px 10px 0 -1px rgb(255 255 255 / 0.1),
+    0 30px 60px -30px color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+.tcrm-sala-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: rgb(255 255 255 / 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+/* O ponto aceso: tem alguém esperando lá dentro. */
+.tcrm-sala-selo > i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: #7dffa8;
+  box-shadow: 0 0 0 0 rgb(125 255 168 / 0.7);
+  animation: tcrm-ponto-aceso 2s ease-out infinite;
+}
+@keyframes tcrm-ponto-aceso {
+  to {
+    box-shadow: 0 0 0 8px rgb(125 255 168 / 0);
+  }
+}
+.tcrm-porta-sala .tcrm-porta-entrar {
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
+}
+.tcrm-sala-ilustra {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.25rem;
+  height: 128%;
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.3));
+  animation: tcrm-flutuar 4.5s ease-in-out infinite alternate;
+}
+@keyframes tcrm-flutuar {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -8px;
+  }
+}
+/* Cartão estreito (celular): o atendente encolhe e fica no canto, sem cobrir o texto. */
+@container (max-width: 35rem) {
+  .tcrm-porta-sala > span:first-child {
+    max-width: 62%;
+  }
+  .tcrm-sala-ilustra {
+    right: -0.75rem;
+    height: 72%;
+  }
+}
+
+/* Flutuar: o cartão sobe e a folha de trás se afasta. */
+@media (hover: hover) and (pointer: fine) {
+  .tcrm-porta-sala:hover {
+    translate: -3px -3px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      14px 14px 0 -1px #1b1b1f,
+      0 36px 70px -30px color-mix(in srgb, var(--color-accent) 80%, transparent);
+  }
+  html[data-theme="dark"] .tcrm-porta-sala:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      14px 14px 0 -1px rgb(255 255 255 / 0.14),
+      0 36px 70px -30px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  }
+  .tcrm-inicio .tcrm-porta-menor:hover {
+    translate: -3px -3px;
+    background-color: color-mix(in srgb, var(--color-surface) 78%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      12px 12px 0 -1px var(--tcrm-deslocada),
+      0 28px 50px -26px var(--tcrm-sombra-solta);
+  }
+}
+
+/* Entrada em cascata dos cartões ao abrir o Início. */
+.tcrm-inicio > :not(.tcrm-inicio-fundo) {
+  animation: tcrm-subir 520ms var(--tcrm-ease-out) backwards;
+}
+.tcrm-inicio > :nth-child(3) {
+  animation-delay: 70ms;
+}
+.tcrm-inicio > :nth-child(4) {
+  animation-delay: 140ms;
+}
+.tcrm-inicio > :nth-child(n + 5) {
+  animation-delay: 210ms;
+}
+@keyframes tcrm-subir {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcrm-inicio > *,
+  .tcrm-sala-ilustra,
+  .tcrm-sala-selo > i {
+    animation: none;
+  }
+  .tcrm-inicio .tcrm-porta-menor,
+  .tcrm-porta-sala {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tcrm-inicio {
+    --tcrm-vidro: var(--color-surface);
+  }
+  .tcrm-inicio .tcrm-cartao-inicio,
+  .tcrm-inicio .tcrm-porta-menor,
+  .tcrm-sala-selo {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* O mesmo atendente da sala nos outros cartões: estudando as cartas
+   (Workshop), com o calendário (Agenda) e mostrando o gráfico (Relatórios). */
+.tcrm-porta-ilustrada {
+  overflow: visible;
+}
+.tcrm-porta-ilustra {
+  position: absolute;
+  z-index: 1;
+  right: 0.75rem;
+  bottom: 0;
+  height: calc(100% + 1.75rem);
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.22));
+  animation: tcrm-flutuar 5s ease-in-out infinite alternate;
+}
+.tcrm-agenda-ilustra {
+  display: block;
+  aspect-ratio: 458 / 560;
+  animation-delay: -2.5s;
+}
+.tcrm-agenda-ilustra > img {
+  width: 100%;
+  height: 100%;
+}
+/* O dia de hoje escrito na folha em branco do calendário. */
+.tcrm-agenda-ilustra > b {
+  position: absolute;
+  left: 63.5%;
+  top: 64%;
+  translate: -50% -50%;
+  font-size: 2.25rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #1b1b1f;
+}
+
+/* Relatórios: título e frase à esquerda, o atendente à direita, e uma
+   barrinha embaixo de cada número que cresce até o tamanho dele. */
+.tcrm-previa-topo {
+  position: relative;
+  min-height: 4.75rem;
+  padding-right: 8rem;
+}
+.tcrm-previa .tcrm-porta-ilustra {
+  right: -0.25rem;
+  bottom: -0.5rem;
+  height: 8.5rem;
+  animation-delay: -1.2s;
+}
+.tcrm-previa-barra {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.tcrm-previa-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(90deg, #ff5a3c, var(--color-accent));
+  transform-origin: 0 50%;
+  scale: var(--p, 0) 1;
+  transition: scale 900ms var(--tcrm-ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcrm-porta-ilustra {
+    animation: none;
+  }
+  .tcrm-previa-barra::after {
     transition: none;
   }
 }

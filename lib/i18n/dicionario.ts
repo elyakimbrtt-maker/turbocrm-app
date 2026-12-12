@@ -19509,6 +19509,11 @@ export const DICIONARIO: Traducoes = {
   "Seu funil, suas conversas, seus clientes e as motos da loja.": {
     es: "Tu embudo, tus conversaciones, tus clientes y las motos de la tienda.",
   },
+  "Sua mesa está pronta": { es: "Tu escritorio está listo" },
+  "Seus clientes, suas conversas e o funil esperando por você.": {
+    es: "Tus clientes, tus conversaciones y el embudo esperándote.",
+  },
+  "Entrar na sala": { es: "Entrar a la sala" },
 };
 
 /**
